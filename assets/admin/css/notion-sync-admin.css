@@ -1,0 +1,621 @@
+/*
+ * Notion Sync — admin styles.
+ *
+ * Scoped under .gg-notion-sync-* so we don't collide with the Gather Grove Booking
+ * plugin's .gg-* admin classes (this plugin can be installed standalone or
+ * alongside its sibling). The --gg-* CSS variables intentionally use the
+ * SAME names as the booking plugin's cascade so studios that override the
+ * brand in one place see both plugins update.
+ *
+ * Fallback values match booking's StyleSettings defaults; StyleBridge emits
+ * a :root override block when the booking plugin's `gather_grove_style`
+ * option exists, so this file works fine standalone too.
+ */
+
+:root {
+    /*
+     * Three-tier cascade. Each --gg-* var resolves through Elementor's
+     * --e-global-* globals first (filled in by ElementorGlobals::inlineCss
+     * when an active kit is present), then falls back to the GG default.
+     * StyleBridge::inlineCss emits :root overrides AFTER this rule, so
+     * studio settings (gather_grove_style option) win when set.
+     *
+     * Functional colors (success/error/warning/border/surface-muted) have
+     * no Elementor mapping — they're plugin semantics, not brand colors.
+     */
+    --gg-primary: var(--e-global-color-primary, #254032);
+    --gg-primary-dark: #1a2e1a;
+    --gg-accent: var(--e-global-color-accent, #c4a484);
+    --gg-background: #ffffff;
+    --gg-text: var(--e-global-color-text, #2c2a26);
+    --gg-text-light: #6b675f;
+    --gg-border: #e8e3d8;
+    --gg-success: #4a7c4a;
+    --gg-error: #b04646;
+    --gg-warning: #c98828;
+    --gg-surface-muted: #f0eee8;
+
+    /*
+     * Reuse the categorized tokens from tokens.css (enqueued as a dependency).
+     * They resolve brand var → Elementor global → named fallback, then ALWAYS
+     * terminate in a system sans-serif stack OUTSIDE the var() — so when the
+     * Elementor brand webfont isn't loaded (e.g. wp-admin), the browser degrades
+     * to system sans-serif instead of its default serif. Defining these as a
+     * bare `var(--e-global-*, inherit)` (the old form) resolved to the unloaded
+     * brand family name with no terminal fallback, dropping to browser serif.
+     */
+    --gg-font-base: var(--gg-type-body);
+    --gg-font-heading: var(--gg-type-heading);
+}
+
+/* ─────────────────────────────────────────────
+ * Page-level layout
+ * ───────────────────────────────────────────── */
+.gg-notion-sync-page {
+    max-width: 1100px;
+}
+.gg-notion-sync-page h1.wp-heading-inline {
+    color: var(--gg-text);
+    font-family: var(--gg-font-heading);
+}
+.gg-notion-sync-page__heading {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+.gg-notion-sync-page__mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--gg-primary);
+    width: 28px;
+    height: 28px;
+    line-height: 1;
+}
+.gg-notion-sync-page__mark svg {
+    display: block;
+}
+.gg-notion-sync-page__lede {
+    color: var(--gg-text-light);
+    font-family: var(--gg-font-base);
+    font-size: 14px;
+    margin: 4px 0 24px;
+    max-width: 720px;
+}
+.gg-notion-sync-card__title-meta {
+    font-weight: 400;
+    color: var(--gg-text-light);
+    font-size: 14px;
+    margin-left: 6px;
+}
+
+/* ─────────────────────────────────────────────
+ * Tab navigation
+ * ───────────────────────────────────────────── */
+.gg-notion-sync-page .nav-tab-wrapper {
+    border-bottom-color: var(--gg-border);
+    margin: 0 0 20px;
+    padding-top: 0;
+}
+.gg-notion-sync-page .nav-tab {
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--gg-text-light);
+    font-weight: 500;
+    margin: 0 4px -1px 0;
+    padding: 10px 16px;
+    font-family: var(--gg-font-heading);
+}
+.gg-notion-sync-page .nav-tab:hover {
+    background: var(--gg-surface-muted);
+    color: var(--gg-text);
+}
+.gg-notion-sync-page .nav-tab.nav-tab-active,
+.gg-notion-sync-page .nav-tab.nav-tab-active:focus {
+    background: transparent;
+    border-bottom-color: var(--gg-primary);
+    color: var(--gg-primary);
+    box-shadow: none;
+}
+.gg-notion-sync-tab-meta {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 0 7px;
+    font-size: 11px;
+    line-height: 18px;
+    border-radius: 999px;
+    background: var(--gg-surface-muted);
+    color: var(--gg-text-light);
+    font-weight: 600;
+}
+.gg-notion-sync-page .nav-tab-active .gg-notion-sync-tab-meta {
+    background: var(--gg-primary);
+    color: #fff;
+}
+
+/* ─────────────────────────────────────────────
+ * Card / panel container
+ * ───────────────────────────────────────────── */
+/* ─────────────────────────────────────────────
+ * Cards, badges, banners, empty states
+ *
+ * These live in gather-grove-core now — cards.css, badges.css,
+ * banners.css, empty-state.css — enqueued as handles by Admin\Assets
+ * and rendered through Admin\Ui.
+ *
+ * 🚨 What used to be here was a second implementation of all four, with
+ * HARDCODED HEX: #e8efe5 for success, #8f3a3a for error, #fbf0d9 for
+ * warning. So a studio on the Hearth or River palette got sage-green
+ * "created" pills beside their own terracotta buttons, on the same
+ * screen, and nothing in the settings could change it. Core's are
+ * driven by the same --gg-color-* tokens as everything else.
+ *
+ * Only the plugin-local pieces core has no opinion about stay below.
+ * ───────────────────────────────────────────── */
+
+.gg-notion-sync-card__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.gg-notion-sync-card__actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.gg-card .form-table {
+    margin-top: 0;
+}
+.gg-card .form-table th {
+    padding-left: 0;
+    color: var(--gg-color-text, var(--gg-text));
+}
+.gg-notion-sync-muted {
+    color: var(--gg-color-text-muted, var(--gg-text-light));
+}
+.gg-notion-sync-banner__list {
+    margin: 6px 0 0 20px;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+/* ─────────────────────────────────────────────
+ * Tables — purpose-built rows inside a card, not
+ * WP's `widefat striped` settings-page furniture.
+ *
+ * ⚠ The scroll wrapper is not decoration: the diagnostics preview has
+ * four columns of arbitrary submitter data, and without it a long value
+ * scrolled the whole PAGE sideways.
+ * ───────────────────────────────────────────── */
+
+.gg-notion-sync-table__scroll {
+    overflow-x: auto;
+    margin: 0 0 4px;
+}
+.gg-notion-sync-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+.gg-notion-sync-table thead th {
+    text-align: left;
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--gg-color-text-muted, var(--gg-text-light));
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--gg-color-border, var(--gg-border));
+    white-space: nowrap;
+}
+.gg-notion-sync-table tbody td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--gg-color-border-subtle, var(--gg-border));
+    vertical-align: top;
+}
+.gg-notion-sync-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+.gg-notion-sync-table tbody tr:hover td {
+    background: var(--gg-color-surface-muted, var(--gg-surface-muted));
+}
+.gg-notion-sync-table__empty {
+    color: var(--gg-color-text-muted, var(--gg-text-light));
+    font-style: italic;
+    text-align: center;
+    padding: 20px 12px;
+}
+
+/* ─────────────────────────────────────────────
+ * Buttons — tone the WP primary toward sage
+ * ───────────────────────────────────────────── */
+.gg-notion-sync-page .button-primary,
+.gg-card .button-primary {
+    background: var(--gg-primary);
+    border-color: var(--gg-primary-dark);
+    color: #fff;
+    text-shadow: none;
+    box-shadow: none;
+}
+.gg-notion-sync-page .button-primary:hover,
+.gg-notion-sync-page .button-primary:focus,
+.gg-card .button-primary:hover,
+.gg-card .button-primary:focus {
+    background: var(--gg-primary-dark);
+    border-color: var(--gg-primary-dark);
+    color: #fff;
+    box-shadow: 0 0 0 1px var(--gg-primary-dark);
+}
+.gg-notion-sync-page .button-primary:disabled,
+.gg-notion-sync-page .button-primary[disabled] {
+    background: var(--gg-primary) !important;
+    border-color: var(--gg-primary-dark) !important;
+    color: rgba(255, 255, 255, 0.7) !important;
+    opacity: 0.65;
+}
+
+/* Danger-flavored secondary action (Reset, Clear queue) */
+.gg-notion-sync-page .button.gg-notion-sync-button--danger,
+.gg-card .button.gg-notion-sync-button--danger {
+    color: var(--gg-error);
+    border-color: var(--gg-error);
+    background: #fff;
+}
+.gg-notion-sync-page .button.gg-notion-sync-button--danger:hover,
+.gg-notion-sync-page .button.gg-notion-sync-button--danger:focus {
+    color: #fff;
+    background: var(--gg-error);
+    border-color: var(--gg-error);
+}
+
+/* ─────────────────────────────────────────────
+ * Inline code-ish chips for IDs / option names
+ * ───────────────────────────────────────────── */
+.gg-notion-sync-mono {
+    font-family: Menlo, Consolas, "Liberation Mono", monospace;
+    font-size: 12px;
+    padding: 1px 6px;
+    border-radius: 3px;
+    background: var(--gg-surface-muted);
+    border: 1px solid var(--gg-border);
+    color: var(--gg-text);
+}
+
+/* ─────────────────────────────────────────────
+ * Activity log + retry queue tables
+ * ───────────────────────────────────────────── */
+.gg-card .gg-notion-sync-table {
+    border: 1px solid var(--gg-border);
+    box-shadow: none;
+    border-radius: 4px;
+    overflow: hidden;
+}
+.gg-card .gg-notion-sync-table thead th {
+    background: var(--gg-surface-muted);
+    color: var(--gg-text);
+    font-weight: 600;
+}
+.gg-card .gg-notion-sync-table td,
+.gg-card .gg-notion-sync-table th {
+    border-bottom-color: var(--gg-border);
+}
+
+/* ─────────────────────────────────────────────
+ * Helper meta rows (counts, last-tested timestamps)
+ * ───────────────────────────────────────────── */
+.gg-notion-sync-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 24px;
+    margin: 0 0 16px 0;
+    font-size: 13px;
+    color: var(--gg-text-light);
+}
+.gg-notion-sync-meta__item strong {
+    color: var(--gg-text);
+}
+
+/* ─────────────────────────────────────────────
+ * Description-style helper text under inputs
+ * ───────────────────────────────────────────── */
+.gg-card .description {
+    color: var(--gg-text-light);
+    font-size: 13px;
+}
+
+/* ─────────────────────────────────────────────
+ * Forms tab — two-column layout (sidebar + detail)
+ * ───────────────────────────────────────────── */
+.gg-notion-sync-forms-layout {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 24px;
+    align-items: start;
+}
+@media (max-width: 900px) {
+    .gg-notion-sync-forms-layout {
+        grid-template-columns: 1fr;
+    }
+}
+.gg-notion-sync-forms-sidebar {
+    min-width: 0;
+}
+.gg-notion-sync-forms-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    counter-reset: none;
+}
+.gg-notion-sync-forms-list li {
+    margin: 0 0 8px 0;
+}
+.gg-notion-sync-forms-item {
+    display: block;
+    padding: 12px 14px;
+    background: #fff;
+    border: 1px solid var(--gg-border);
+    border-radius: 4px;
+    text-decoration: none;
+    color: var(--gg-text);
+    transition: border-color 80ms ease, background 80ms ease;
+}
+.gg-notion-sync-forms-item:hover {
+    border-color: var(--gg-primary);
+    background: var(--gg-surface-muted);
+    color: var(--gg-text);
+}
+.gg-notion-sync-forms-item:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--gg-primary);
+}
+.gg-notion-sync-forms-item.is-active {
+    border-color: var(--gg-primary);
+    background: var(--gg-surface-muted);
+    box-shadow: inset 3px 0 0 var(--gg-primary);
+}
+.gg-notion-sync-forms-item__name {
+    display: block;
+    font-weight: 600;
+    font-family: var(--gg-font-heading);
+    margin-bottom: 4px;
+    line-height: 1.3;
+}
+.gg-notion-sync-forms-item__meta,
+.gg-notion-sync-forms-item__seen {
+    display: block;
+    font-size: 12px;
+    color: var(--gg-text-light);
+    line-height: 1.5;
+}
+.gg-notion-sync-forms-item__seen {
+    margin-top: 2px;
+}
+.gg-notion-sync-forms-detail {
+    min-width: 0;
+}
+.gg-notion-sync-forms-detail__title {
+    margin: 0 0 12px;
+    font-family: var(--gg-font-heading);
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--gg-text);
+}
+.gg-notion-sync-forms-fields {
+    margin-top: 16px;
+}
+.gg-notion-sync-forms-fields th {
+    background: var(--gg-surface-muted);
+}
+.gg-notion-sync-forms-fields td {
+    vertical-align: top;
+    padding-top: 10px;
+    padding-bottom: 10px;
+}
+.gg-notion-sync-forms-fields .description {
+    margin-top: 2px;
+    line-height: 1.4;
+}
+.gg-notion-sync-forms-fields__row.has-override td:first-child {
+    box-shadow: inset 3px 0 0 var(--gg-primary);
+}
+.gg-notion-sync-forms-fields__row.is-skipped {
+    opacity: 0.55;
+}
+.gg-notion-sync-forms-fields__row.is-skipped .gg-notion-sync-forms-fields__name,
+.gg-notion-sync-forms-fields__row.is-skipped .gg-notion-sync-forms-fields__type {
+    pointer-events: none;
+}
+.gg-notion-sync-forms-fields__name {
+    width: 100%;
+    max-width: 240px;
+    font-family: var(--gg-font-base);
+}
+.gg-notion-sync-forms-fields__type,
+.gg-notion-sync-forms-fields__scope {
+    width: 100%;
+    max-width: 220px;
+}
+.gg-notion-sync-forms-edit__notice {
+    margin: 16px 0 0;
+    padding: 10px 12px;
+    background: var(--gg-surface-muted);
+    border-left: 3px solid var(--gg-warning);
+    border-radius: 3px;
+    font-size: 12px;
+    color: var(--gg-text-light);
+}
+.gg-notion-sync-forms-fields__warning {
+    margin-left: 6px;
+    vertical-align: middle;
+    cursor: help;
+}
+
+.gg-banner code {
+    background: rgba(0, 0, 0, 0.06);
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: 12px;
+}
+
+/* ─────────────────────────────────────────────
+ * Diagnostics tab — Phase D preview
+ * ───────────────────────────────────────────── */
+.gg-notion-sync-diagnostics-picker {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 8px 0 18px;
+}
+.gg-notion-sync-diagnostics-picker__label {
+    font-weight: 600;
+    color: var(--gg-text);
+}
+.gg-notion-sync-diagnostics-picker select {
+    min-width: 320px;
+}
+.gg-notion-sync-diagnostics-preview__title {
+    margin: 16px 0 8px;
+    font-family: var(--gg-font-heading);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--gg-text);
+}
+.gg-notion-sync-diagnostics-preview {
+    margin-top: 8px;
+}
+.gg-notion-sync-diagnostics-preview th {
+    background: var(--gg-surface-muted);
+}
+.gg-notion-sync-diagnostics-preview td {
+    vertical-align: top;
+    padding-top: 10px;
+    padding-bottom: 10px;
+}
+.gg-notion-sync-diagnostics-preview tr.is-skipped {
+    opacity: 0.55;
+}
+.gg-notion-sync-diagnostics-actions {
+    margin-top: 18px;
+}
+
+/* --- Sources tab ------------------------------------------------------ */
+.gg-notion-sync-sources {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 14px;
+    margin-top: 14px;
+}
+.gg-notion-sync-source {
+    border: 1px solid var(--gg-border, #e0e0e0);
+    border-radius: 8px;
+    padding: 14px 16px;
+    background: #fff;
+}
+.gg-notion-sync-source__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 6px;
+}
+.gg-notion-sync-source__meta {
+    color: var(--gg-text-light, #646970);
+    font-size: 13px;
+    margin-bottom: 10px;
+}
+.gg-notion-sync-source__controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+.gg-notion-sync-source__route {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 12px;
+    color: var(--gg-text-light, #646970);
+}
+.gg-notion-sync-source__db {
+    min-width: 200px;
+}
+.gg-notion-sync-source__saved {
+    color: var(--gg-success, #4a7c4a);
+    font-size: 12px;
+}
+
+/* --- Onboarding checklist -------------------------------------------- */
+.gg-notion-sync-onboarding__steps {
+    margin: 8px 0 4px;
+    padding-left: 4px;
+    list-style: none;
+}
+.gg-notion-sync-onboarding__steps li {
+    margin: 2px 0;
+}
+.gg-notion-sync-onboarding__steps li.is-done {
+    color: var(--gg-success, #4a7c4a);
+}
+
+/* --- Picker lists + status messages ----------------------------------
+   These carry the presentation that used to be written as inline style
+   attributes from the (now enqueued) admin JS. Keeping them here means the
+   scripts build DOM nodes and never hand-write a style string. */
+.gg-notion-sync-picker__list {
+    max-height: 240px;
+    overflow-y: auto;
+    border: 1px solid var(--gg-border, #ddd);
+    border-radius: 3px;
+    padding: 4px;
+    background: #fff;
+}
+.gg-notion-sync-picker__row {
+    display: block;
+    padding: 6px 8px;
+    margin: 3px 0;
+    cursor: pointer;
+    border-bottom: 1px solid #f0f0f0;
+}
+.gg-notion-sync-picker__row:last-child {
+    border-bottom: 0;
+}
+.gg-notion-sync-picker__row input[type="radio"] {
+    margin-right: 8px;
+}
+.gg-notion-sync-picker__meta {
+    margin-left: 8px;
+}
+.gg-notion-sync-picker__external {
+    color: #999;
+    text-decoration: none;
+}
+.gg-notion-sync-msg--error {
+    color: var(--gg-error, #b32d2e);
+}
+.gg-notion-sync-msg--ok {
+    color: var(--gg-success, #1a7f37);
+}
+
+/* ─────────────────────────────────────────────
+ * A row of buttons inside a card.
+ *
+ * ⚠ These used to be a <button> and a <form> inside one <p>. A form is not
+ * valid inside a paragraph, so every browser closed the <p> early and the
+ * second button dropped to its own line. Flex on a div does what the inline
+ * styles were asking for.
+ * ───────────────────────────────────────────── */
+
+.gg-notion-sync-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 16px;
+}
+.gg-notion-sync-actions form {
+    display: inline-flex;
+    margin: 0;
+}

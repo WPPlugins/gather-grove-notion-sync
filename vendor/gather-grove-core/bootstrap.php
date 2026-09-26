@@ -1,0 +1,220 @@
+<?php
+/**
+ * gather-grove-core bootstrap — the entry point GG_Core_Loader selects.
+ *
+ * The loader `require_once`s THIS file from the winning (highest-version)
+ * vendored copy, exactly once. It registers an autoloader for THIS copy's
+ * `src/` and announces readiness so payloads (Admin Shell, Widget Kit, Brand)
+ * can attach.
+ *
+ * Host-side class loading deliberately does NOT go through Composer PSR-4:
+ * each plugin file-copy vendors this package (like tokens.css), and ONLY the
+ * winning copy's autoloader is registered here. That is precisely what makes
+ * "newest vendored copy wins" hold — if every host's Composer autoloader
+ * mapped GatherGrove\Core\ to its own copy, class loading would race on plugin
+ * order instead. (See ADR 0001.)
+ *
+ * @package GatherGrove\Core
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+// Guard: only the first (winning) copy bootstraps; later requires are inert.
+if ( defined( 'GG_CORE_BOOTSTRAPPED' ) ) {
+	return;
+}
+define( 'GG_CORE_BOOTSTRAPPED', true );
+
+/**
+ * Autoloader for THIS copy's GatherGrove\Core\ classes. Prepended so it takes
+ * precedence over any stale PSR-4 mapping a host Composer autoloader carries.
+ */
+spl_autoload_register(
+	static function ( $class ) {
+		$prefix = 'GatherGrove\\Core\\';
+		$length = strlen( $prefix );
+
+		if ( 0 !== strncmp( $prefix, $class, $length ) ) {
+			return;
+		}
+
+		$relative = substr( $class, $length );
+		$file     = __DIR__ . '/src/' . str_replace( '\\', '/', $relative ) . '.php';
+
+		// `require_once`, not `require`. PHP normally never autoloads a class
+		// it has already declared, so the two are equivalent on every ordinary
+		// path — but not on all of them: a `'\Fully\Qualified\Name::method'`
+		// callable string (leading backslash) is normalised for
+		// `class_exists()` and NOT for the callable lookup, so the autoloader
+		// fires a second time for a class already in memory. With plain
+		// `require` that is a fatal redeclare on whatever page the consumer
+		// was rendering. Costing a member-facing page for a caller's leading
+		// backslash is not a trade worth making.
+		if ( is_file( $file ) ) {
+			require_once $file;
+		}
+	},
+	true,  // Throw on registration failure.
+	true   // Prepend so the winning copy wins over host autoloaders.
+);
+
+\GatherGrove\Core\Core::set_dir( __DIR__ );
+\GatherGrove\Core\Core::boot();
+
+/*
+ * Bundled Action Scheduler — the uniform async/retry backend for the whole GG
+ * ecosystem (ADR 0001 payload, Async\JobRunner). Loaded from the WINNING core
+ * copy only (this bootstrap runs once). Co-exists cleanly with any AS another
+ * plugin already bundles (e.g. Booking's): AS's top-of-file
+ * `function_exists( 'action_scheduler_register_*' )` guard makes a duplicate of
+ * the SAME version inert, and AS's own newest-copy-wins arbitration picks the
+ * highest version if they differ — the very mechanism GG_Core_Loader is modelled
+ * on.
+ *
+ * TIMING: AS self-registers via `add_action( 'plugins_loaded', …, 0 )` and
+ * initialises the latest registered version at priority 1. But THIS bootstrap
+ * already runs at plugins_loaded:0 (GG_Core_Loader boots here) — and a callback
+ * added to the hook-priority bucket WordPress is mid-iteration over never fires
+ * (PHP's foreach can't see it). So when this core copy is the first to load AS
+ * (the common case — most GG plugins don't bundle AS), its registrar is skipped
+ * and AS would never initialise: no Scheduled Actions admin screen, no `as_*`
+ * functions, jobs silently fall back to synchronous. We therefore drive AS's
+ * registration and init SYNCHRONOUSLY right here. Every step is idempotent —
+ * `ActionScheduler_Versions::register()` de-dupes by version and AS's init guards
+ * on `class_exists( 'ActionScheduler' )` — so when another plugin already loaded
+ * AS before plugins_loaded (our require then inert), this just re-confirms it.
+ */
+$gg_core_action_scheduler = __DIR__ . '/lib/action-scheduler/action-scheduler.php';
+if ( is_file( $gg_core_action_scheduler ) ) {
+	require_once $gg_core_action_scheduler;
+
+	if ( class_exists( 'ActionScheduler_Versions', false ) ) {
+		// Run any action_scheduler_register_<version>() AS defined at require
+		// time (version-agnostic), so the version is registered before AS's
+		// plugins_loaded:1 initialiser runs — and before the direct init below.
+		foreach ( get_defined_functions()['user'] as $gg_as_register ) {
+			if ( 0 === strpos( $gg_as_register, 'action_scheduler_register_' ) ) {
+				$gg_as_register();
+			}
+		}
+		unset( $gg_as_register );
+
+		// Init the newest registered version now, rather than waiting for AS's
+		// own plugins_loaded:1 hook (which still fires, but no-ops via AS's
+		// class_exists guard once we've initialised here).
+		if ( ! class_exists( 'ActionScheduler', false ) ) {
+			\ActionScheduler_Versions::initialize_latest_version();
+		}
+	}
+}
+
+/*
+ * Payloads. Each extracted core capability wires itself here (ADR 0001). The
+ * loader has already arbitrated, so this is the winning copy.
+ *
+ * Admin Shell host — boots on plugins_loaded:10 so sibling modules registering
+ * at :20 arrive after the registry exists (admin-shell-contract.md §2, §7).
+ */
+if ( function_exists( 'add_action' ) ) {
+	add_action(
+		'plugins_loaded',
+		array( \GatherGrove\Core\Admin\Shell\Bootstrap::class, 'boot' ),
+		\GatherGrove\Core\Admin\Shell\Contract::PRIORITY_HOST_BOOT
+	);
+
+	/*
+	 * REST nonce resilience (0.21.0). Wired here rather than on a later hook
+	 * because `wp_enqueue_scripts` fires long after plugins_loaded and the
+	 * script must be REGISTERED before any consumer names it as a dependency.
+	 * Both calls only add filters — nothing runs until WordPress asks.
+	 */
+	\GatherGrove\Core\REST\Nonce::register_hooks();
+	\GatherGrove\Core\REST\PublicRoutes::register_hooks();
+
+	/*
+	 * Portal Shell — sections as nav-menu items (0.30.0, slice S2). Two hooks,
+	 * both dormant until WordPress asks: a metabox on Appearance → Menus, and
+	 * the render-time hydration that keeps a placed item pointing somewhere
+	 * real. Wired here rather than behind `is_admin()` because
+	 * `wp_setup_nav_menu_item` fires on the FRONT end too — that is where the
+	 * URL resolution actually matters.
+	 */
+	\GatherGrove\Core\Portal\Shell\NavMenu::register_hooks();
+
+	/*
+	 * The Wording screen (0.63.0) — every term and sentence plugins register
+	 * with Vocabulary, editable by the studio without code. Wired here, from
+	 * the winning copy only, so a site where five plugins vendor core still
+	 * gets ONE menu item and ONE save handler. Admin-only hooks; nothing runs
+	 * on the front end.
+	 */
+	\GatherGrove\Core\Vocabulary\WordingPage::register_hooks();
+
+	/*
+	 * The studio own pages, marked as members area (0.35.0, spec §7.3). A
+	 * checkbox on the page editor, so a page a studio assembled themselves --
+	 * a GG widget, a members-only shortcode, their own layout -- can join the
+	 * boundary manifest it would otherwise be invisible to.
+	 *
+	 * Admin-only by nature (add_meta_boxes / save_post never fire on the front
+	 * end), so it is wired unconditionally like the nav menu above rather than
+	 * behind an is_admin() check that would only restate what the hooks do.
+	 */
+	\GatherGrove\Core\Portal\Shell\MemberSurfaceMeta::register_hooks();
+
+	/*
+	 * Member recency (0.32.0). Listens to the shared `gather_grove/activity`
+	 * bus and materializes "when did this Member last do anything" per
+	 * data-model.md §2.1, so a lifecycle query does not scan the stream.
+	 * Core-owned rather than Booking-owned on purpose: only the shared bus sees
+	 * the whole person, and a Booking-only view would call someone lapsed while
+	 * they were completing lessons every day.
+	 */
+	\GatherGrove\Core\Activity\LastActivity::register_hooks();
+
+	/*
+	 * The PWA tier, slice P1 (0.36.0, `pwa-tier-spec.md`). A manifest served
+	 * from a query arg and the head tags that make a member surface
+	 * installable -- the studio's own icon and name on a member's home screen,
+	 * with no app store, no review queue and no developer account.
+	 *
+	 * Core's rather than any plugin's for two reasons the spec sets out at
+	 * length: a Booking-only studio deserves the app, and there must be
+	 * exactly ONE manifest per site -- which is the problem GG_Core_Loader
+	 * arbitration already solves.
+	 *
+	 * Free tier, deliberately (Rob, 2026-08-17): no FeatureGate call appears
+	 * anywhere in this payload.
+	 */
+	\GatherGrove\Core\Pwa\Manifest::register_hooks();
+	\GatherGrove\Core\Pwa\Install::register_hooks();
+
+	/*
+	 * P2 (0.37.0): the service worker and the one page it caches.
+	 *
+	 * 🚨 The worker NEVER caches an HTML document. A service worker cache is
+	 * shared by every profile on the device and survives logout, so a cached
+	 * room or DM thread is one member's private messages served to the next
+	 * person who opens the app.
+	 *
+	 * 🚨 This is the ONE thing in core that writes a rewrite rule -- a worker's
+	 * SCOPE derives from its URL, so unlike the manifest it cannot live on a
+	 * query arg. It carries the smallest possible flush: a stamp keyed on the
+	 * core version.
+	 */
+	\GatherGrove\Core\Pwa\ServiceWorker::register_hooks();
+	\GatherGrove\Core\Pwa\Offline::register_hooks();
+
+	/*
+	 * P3 (0.38.0): web push. The studio's site signs its own notifications
+	 * with its own VAPID key and posts them straight to the browser vendor --
+	 * 🔑 there is NO Gather Grove server in the path, which is why push does
+	 * not compromise the self-hosted posture and costs a studio nothing.
+	 *
+	 * 🚨 The payload carries a name and a link, NEVER a message body: a
+	 * notification renders on a lock screen.
+	 */
+	\GatherGrove\Core\Pwa\Push\Rest::register_hooks();
+	\GatherGrove\Core\Pwa\Push\Sender::register_hooks();
+	\GatherGrove\Core\Pwa\Push\Notifier::register_hooks();
+}
