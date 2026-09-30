@@ -1,10 +1,10 @@
 === Gather Grove Sync for Notion ===
 Contributors: gturtle108
 Tags: notion, forms, woocommerce, elementor, sync
-Requires at least: 6.8
+Requires at least: 6.9
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 0.52.0
+Stable tag: 0.52.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -178,6 +178,10 @@ uninstalling this plugin deliberately leaves them in place.
 
 == Changelog ==
 
+= 0.52.1 =
+* Updated the shared Gather Grove core to 0.70.0, so the whole suite runs the same version.
+* Now requires WordPress 6.9 or later.
+
 = 0.52.0 =
 * Changed: the plugin's internal settings, background jobs and admin actions now use its full `gather_grove_notion_sync_` prefix. Your connection, settings and mappings carry over automatically on update.
 * Changed: the wp-config constant for the incoming-webhook secret is now `GATHER_GROVE_NOTION_SYNC_WEBHOOK_SECRET`. The previous name keeps working.
@@ -224,6 +228,9 @@ uninstalling this plugin deliberately leaves them in place.
 Earlier releases: the complete version history is in CHANGELOG.md within the plugin.
 
 == Upgrade Notice ==
+
+= 0.52.1 =
+Requires WordPress 6.9 or later. Updates the shared Gather Grove core so the whole suite runs the same version.
 
 = 0.34.0 =
 Notion Sync now folds into the unified Gather Grove admin menu when other Gather Grove plugins are active; standalone installs are unchanged. Purely additive.

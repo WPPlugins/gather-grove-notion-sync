@@ -588,6 +588,84 @@ final class Core {
 	 * passes the paths in as `GG_REST_PATH` / `GG_AJAX_PATH`. The shell's
 	 * `admin_css()` and the dashboard widget's brand CSS go through
 	 * `wp_strip_all_tags()` inside the `wp_add_inline_style()` call.
+	 * 0.63.3: a dark page gets a legible status palette and dark soft tints
+	 * (#161). StyleBridge::dark_surface_rules() now derives success / warning /
+	 * error / info / gold / rose / neutral / muted / violet as concrete hex lifted
+	 * to >= 4.5:1 against the page, the raised card and their own tint, and mixes
+	 * every *-soft (incl. primary-soft / accent-soft) toward the card instead of
+	 * #fff. Dark detection also reads the site's gg-brand-* Elementor 4 Variables
+	 * (ElementorGlobals::brand_variables(), straight from the kit meta) when the
+	 * Brand tab is empty. Light sites and wp-admin output are byte-identical.
+	 * 0.64.0: the studio's Brand settings move into core (ADR 0016). NEW
+	 * `Brand\Admin\BrandSettingsPage` is Gather Grove → Settings → Brand:
+	 * studio name and logo, the palette picker, the Elementor 4 brand
+	 * Variables (first-run adopt, edit, re-sync), the --gg-* overrides and
+	 * the swatch reference, moved from Booking with storage untouched (same
+	 * options, settings group, AJAX actions and nonce; no migration). NEW
+	 * `Brand\ElementorVariables`, Booking's Variables bridge, unchanged.
+	 * The sanitisers MERGE over the stored value: a key left out of a save is
+	 * kept, a blank one is cleared, and another screen's key survives only
+	 * when `gather_grove/brand/sanitize_extra_key` claims it — so Booking's
+	 * chart color and this screen can share `gather_grove_branding` without
+	 * either being silently write-only. Access is the meta capability
+	 * `gather_grove_manage_brand` (manage_options or gg_manage_settings,
+	 * filterable). Everything stands down while an older Booking still ships
+	 * `Admin\Settings\BrandSettings`. The Admin Shell gains a third placement,
+	 * `settings` (Contract::PLACEMENT_SETTINGS): a tab-only core module with
+	 * no menu_callback that R1 does not count (Registry::plugins()), so a
+	 * Booking-only site keeps its own menu. With no parent menu, the Settings
+	 * page moves to Settings → Gather Grove (same slug; filter
+	 * `gather_grove/admin_shell/settings_fallback_parent`) while a `settings`
+	 * tab is registered. Settings tabs now sort by `order`; Integrations lists
+	 * plugins only.
+	 * 0.64.3: "Last report received" per stream (ADR 0017 spec §5.7). The
+	 * webhook receiver remembers the latest report per stream on the
+	 * connection (`last_reports`, via `Connection::note_report()`: at most one
+	 * write a minute per stream, but always when a report is owed for a send).
+	 * The Email delivery card shows "Last report: Delivered, 3 minutes ago"
+	 * under each stream, and `Health` raises the menu count when site mail
+	 * went out more than 30 minutes ago with no report back — the failure a
+	 * webhook's configuration cannot show.
+	 * 0.64.2: Gather Grove → Settings → Email delivery (ADR 0017 step 5). NEW
+	 * `Mail\Admin\EmailDeliveryPage`, a core-owned `settings` tab (id
+	 * `email-delivery`, meta cap `gather_grove_manage_email_delivery` =
+	 * manage_options by default, filter `gather_grove/mail/capabilities`):
+	 * connect the Postmark key, register the domain with a Live? column per
+	 * DNS record, the sender, the test send, delivery-report health per
+	 * stream with Repair, and the switch that sends all site email through
+	 * the provider (refused while a plugin replaces wp_mail()). NEW
+	 * `Mail\Onboarding` (Pulse's setup rules: key checked before stored,
+	 * .local/.test refused, only an OFF-domain test finishes setup; webhooks
+	 * registered as soon as a key is saved) and `Mail\Health`. The Admin
+	 * Shell gains an optional module field `attention` (callable → int): the
+	 * sum over modules the viewer can open puts WordPress's count bubble on
+	 * the Gather Grove menu, on Settings and on the module's tab, or on
+	 * Settings → Gather Grove on a single-plugin site (contract §3.3).
+	 * 0.64.1: one email delivery connection for the suite (ADR 0017, steps
+	 * 1–4; the first three already sit inside the 0.64.0 tree, unused).
+	 * NEW `Security\CredentialVault` — Pulse's (itself Companion's) encrypt-
+	 * then-MAC vault, construction unchanged, now namespaced by owner: the
+	 * owner picks the option (`gather_grove_vault_{owner}`) and is part of the
+	 * HKDF context, so one owner cannot decrypt another's blobs. NEW
+	 * `Mail\Connection` (Pulse's TransportSettings state machine, in
+	 * `gather_grove_mail_connection`, key in the vault's `mail` owner),
+	 * `Mail\Provider\PostmarkProvider` + `ProviderClient`/`WpHttpClient`/
+	 * `MessageHeaders`, `Mail\Dns\*`, `Mail\ProviderRegistry` (Postmark only
+	 * until P2). NEW `Mail\Webhooks\Receiver` at
+	 * `gather-grove/core/v1/mail/webhook/{provider}?token=` — Pulse's Postmark
+	 * normaliser moved verbatim into `PostmarkEvents`, each listener on
+	 * `gather_grove/mail/event` called in its own try/catch, always 200 once
+	 * authenticated; `PostmarkWebhooks::ensure()` creates or re-points core's
+	 * webhook per stream and never touches anyone else's. NEW `Mail\Router`
+	 * on `pre_wp_mail`: every wp_mail() through the provider, but ONLY when
+	 * the connection is verified AND routing is switched on (off everywhere
+	 * today). A bad key falls back to WordPress; a provider refusal is loud
+	 * (wp_mail_failed) and never re-sent through server mail. wp_mail_from /
+	 * _from_name run with WordPress's own defaults so Booking's sender filter
+	 * still wins. NEW `Mail\MailerDetector` names FluentSMTP, WP Mail SMTP,
+	 * Post SMTP and Easy WP SMTP, and reports a replaced wp_mail(). Nothing
+	 * sends, receives or registers anything until the Email delivery card
+	 * (step 5) connects a provider.
 	 * 0.62.0: the marketing footer's closing sentence stops assuming the site
 	 * is a studio. 🚨 "Class reminders and booking confirmations are separate
 	 * and will keep arriving" was hardcoded, and on 2026-09-17 it went out
@@ -720,8 +798,124 @@ final class Core {
 	 * placeholder in every query (wp.org Round 12 — the vendored copy was the
 	 * last six PreparedSQL findings on Booking's shipped tree). No behaviour
 	 * change.
+	 * 0.64.4: Bundled Action Scheduler 4.0.0 → 4.2.0 (the current release: atomic
+	 *         unique-action inserts, an escaped admin notice, the 4.1.0
+	 *         object-injection guard on stored schedules). 🚨 AS 4.2.0 requires
+	 *         WordPress 6.9, so every consumer that re-vendors this copy raises
+	 *         its "Requires at least" to 6.9 in the same release — the same
+	 *         lockstep the 4.0.0 bump (0.17.0, WP 6.8) needed. WordPress.org
+	 *         reviewers flag a bundled library behind its latest release.
+	 * 0.64.5: The Gather Grove menus stay together in the sidebar
+	 *         (`Admin\Shell\MenuOrder`, on `menu_order` at priority 5). Each
+	 *         plugin registers its own top-level position (Booking and Forms
+	 *         at 30, Courses 31, Pulse 58, …), so on a site with other plugins
+	 *         (WooCommerce, Elementor) the suite was scattered. The block keeps
+	 *         a fixed order and sits where the first Gather Grove item was;
+	 *         a menu-editor plugin still has the last word. Carries AS 4.2.0
+	 *         from 0.64.4, so the WP 6.9 floor applies to any consumer.
+	 * 0.64.6: `MenuOrder` registers `custom_menu_order` with a closure instead of
+	 *         `'__return_true'`, which a consumer's unit-test stubs reject as not
+	 *         callable. No behaviour change on a real site.
+	 * 0.65.0: Security hardening on by default for every GG site.
+	 *         `Security\UserEnumeration`: logged-out visitors no longer get
+	 *         the account list — `/wp/v2/users` answers 401, `?author=N`
+	 *         goes home, the core users sitemap is dropped (signed-in
+	 *         editors are untouched). `Security\LoginThrottle`: after 10
+	 *         failed logins from one address in 15 minutes, WordPress's own
+	 *         login (wp-login.php, XML-RPC, wp_signon) refuses that address
+	 *         until the window ends. Found on chakrabreathing.org: Tor exit
+	 *         nodes read the owner's login names off `/wp/v2/users`
+	 *         (2026-09-26). Opt-outs: `gather_grove/security/hide_user_list`,
+	 *         `gather_grove/security/throttle_logins`. `Support\ClientIp`
+	 *         now recognises Cloudflare by itself: a request arriving FROM a
+	 *         Cloudflare edge range is attributed to its `CF-Connecting-IP`
+	 *         (a forged header from a direct client is still ignored), so
+	 *         orange-cloud studios get per-visitor limits with no setup.
+	 *         Ranges: `gather_grove/cloudflare_ip_ranges`.
+	 * 0.65.1: Sharper email images. `Email\SafeImage` makes its email copy
+	 *         1200px wide (twice the 600px card; was 1040), at JPEG quality
+	 *         90 (was 82) with full colour detail (4:4:4) on Imagick, which
+	 *         removes the ringing around lettering in Canva-style graphics.
+	 *         It now also bounds a PNG/JPEG attachment wider than 1200px
+	 *         instead of mailing the full-size original. New cache key and
+	 *         filename (`-ggemail-1200`), so every image is re-made once on
+	 *         its next render under a new URL. Found on Inspire Roots'
+	 *         newsletters (2026-09-27).
+	 * 0.66.0: The message registry (`Messages\MessageRegistry`) — Pulse
+	 *         "Promote This" phase 1 foundations. Plugins declare the emails
+	 *         they send (`register()`, kind marketing|operational) inside the
+	 *         lazy `gather_grove/messages/register` action; a plugin that can
+	 *         send another's message COVERS it with an `is_active` callback,
+	 *         and while that answers true the owner stays quiet
+	 *         (`is_covered()`), so Booking's no-show follow-up and Pulse's
+	 *         no-show automation never both go out. A studio can hand a
+	 *         message back to its owner (`gather_grove_messages_handback`).
+	 *         Plus the suite-wide marketing frequency seam:
+	 *         `marketing_allowed()` (filter, default true) and
+	 *         `report_marketing_sent()` (action), answered by Pulse when
+	 *         active. See bundle-handshakes §2.16.
+	 * 0.67.0: The Promotable registry (`Promotable\PromotableRegistry`) —
+	 *         Pulse "Promote This" phase 2. An owner (Booking) registers a
+	 *         `Promotable` provider per item type (`booking.class`) inside the
+	 *         lazy `gather_grove/promotable/register` action: item facts as a
+	 *         readonly `PromotableItem` (series | recurring | event; a
+	 *         drop-in class promotes ONE chosen occurrence), occurrences,
+	 *         registrations incl. household, audiences, participants and
+	 *         discount codes (`PromotableDiscounts`). The promoter (Pulse)
+	 *         announces itself with `set_promoter()` and answers the owner
+	 *         over filters: `can_promote()` (default false), `promote_url()`,
+	 *         `promotion_for()` / `promotions_for()` (batch). Owners fire
+	 *         `changed()` when dates, price, status or seats move. See
+	 *         bundle-handshakes §2.17.
+	 * 0.68.0: Promote This phase 3 — results. Two OPTIONAL interfaces,
+	 *         detected with `instanceof` (never methods added to the 0.67
+	 *         ones, which newest-wins loading would fatal):
+	 *         `Promotable\PromotableResults` (the provider lists an item's
+	 *         registrations since a time: ref, status, seats, user_ids, net
+	 *         amount, paid_with, discount_id — keyset-paged) and
+	 *         `Promotable\PromotableDiscountUpdates` (move a code's expiry).
+	 *         `PromotableRegistry::results()`, `registrations()` (sanitised
+	 *         rows; null — not [] — when it cannot read) and
+	 *         `discount_updates()`. `promotion_for()` documents the results
+	 *         keys (reached, signups, signups_reached, revenue_label,
+	 *         code_uses). `MessageRegistry`: optional `is_enabled` callable
+	 *         at register() + `is_enabled()` (?bool), and
+	 *         `marketing_paused()` over `gather_grove/messages/marketing_paused`
+	 *         (default false). See bundle-handshakes §2.16 / §2.17.
+	 * 0.69.0: Pulse → Messages — one control room for every email.
+	 *         `MessageRegistry::register()` gains `group` / `topic` /
+	 *         `audience` (members|staff), defaulted, in `all()` / `get()`.
+	 *         OPTIONAL `Messages\ManageableMessages` (one per owning plugin:
+	 *         describe, set_enabled, template, save_template, reset_template,
+	 *         preview, send_test — writes land in the OWNER's own option) +
+	 *         `manage()` / `manager()` / `set_manager_ui()` / `managed_url()`
+	 *         (throw-safe) and `ACTION_CHANGED`. `Messages\EditLog` (last 10
+	 *         edits per key, non-autoloaded, one option per plugin).
+	 *         `MessageRegistry::tag()` + `Messages\SentTracker`: tagged
+	 *         wp_mail() is announced on `ACTION_SENT` after it succeeds; the
+	 *         X-GG-Message* lines are stripped on the `wp_mail` filter so they
+	 *         never reach a provider or PHPMailer. `Mail\Router` now fires
+	 *         `SENT_ACTION` BEFORE `wp_mail_succeeded`. See
+	 *         bundle-handshakes §2.16 / §2.18.
+	 * 0.70.0: every email has a record. `Messages\SentTracker` announces
+	 *         UNTAGGED sends (`MessageRegistry::ACTION_SENT_UNTAGGED`) and
+	 *         failures, tagged or not (`ACTION_FAILED`, with the provider's or
+	 *         PHPMailer's reason), and catches a send another plugin's
+	 *         `pre_wp_mail` callback answered for (`provider` = 'other') on
+	 *         `pre_wp_mail` at PHP_INT_MAX. New `Messages\WordPressMail` tags
+	 *         WordPress's own emails `wordpress.*` (password reset, new user,
+	 *         password/email changed, update and privacy notices, …) through
+	 *         their own filters; `types()` gives labels + audience.
+	 *         `Mail\Router`'s refusal names its provider in the error data
+	 *         (`Router::ERROR_PROVIDER_KEY`). See bundle-handshakes §2.16.
+	 *         Also: core is clean under wp.org's scanner (`--ignore-annotations`)
+	 *         — the email layout's slots, the Wording notices, the PWA head
+	 *         tags (`Pwa\Install::print_tags()`, new) and offline page are
+	 *         escaped AT the echo; the service worker's JS body is the one
+	 *         baselined finding (`bin/wporg/sniff-baseline.txt`), gated in
+	 *         core's CI. The offline page's retry is a link, not `onclick`.
 	 */
-	public const VERSION = '0.63.2';
+	public const VERSION = '0.70.0';
 
 	/**
 	 * Whether boot() has already announced readiness.

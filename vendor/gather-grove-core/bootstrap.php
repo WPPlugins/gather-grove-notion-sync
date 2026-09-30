@@ -131,6 +131,13 @@ if ( function_exists( 'add_action' ) ) {
 	\GatherGrove\Core\REST\Nonce::register_hooks();
 	\GatherGrove\Core\REST\PublicRoutes::register_hooks();
 
+	// Security hardening every GG site gets by default (0.65.0): logged-out
+	// visitors no longer receive the account list (REST users, ?author=N,
+	// the users sitemap), and WordPress's own login locks an address out
+	// after repeated failures. Each has an opt-out filter; see the classes.
+	\GatherGrove\Core\Security\UserEnumeration::register_hooks();
+	\GatherGrove\Core\Security\LoginThrottle::register_hooks();
+
 	/*
 	 * Portal Shell — sections as nav-menu items (0.30.0, slice S2). Two hooks,
 	 * both dormant until WordPress asks: a metabox on Appearance → Menus, and
@@ -149,6 +156,22 @@ if ( function_exists( 'add_action' ) ) {
 	 * on the front end.
 	 */
 	\GatherGrove\Core\Vocabulary\WordingPage::register_hooks();
+
+	/*
+	 * The studio's Brand settings (0.64.0, ADR 0016) — Gather Grove →
+	 * Settings → Brand, moved from Booking so any GG plugin can set the
+	 * brand they all read. A core-owned `settings` tab (§7). Stands down
+	 * while an older Booking still ships its own Brand screen (§6).
+	 */
+	\GatherGrove\Core\Brand\Admin\BrandSettingsPage::register_hooks();
+
+	/*
+	 * Gather Grove → Settings → Email delivery (0.64.2, ADR 0017 step 5) — the
+	 * one screen where a studio connects its own email provider. A core-owned
+	 * `settings` tab (ADR 0016 §7) that puts a count on the menu when mail that
+	 * was working stops (admin-shell-contract §3.3).
+	 */
+	\GatherGrove\Core\Mail\Admin\EmailDeliveryPage::register_hooks();
 
 	/*
 	 * The studio own pages, marked as members area (0.35.0, spec §7.3). A
@@ -217,4 +240,38 @@ if ( function_exists( 'add_action' ) ) {
 	\GatherGrove\Core\Pwa\Push\Rest::register_hooks();
 	\GatherGrove\Core\Pwa\Push\Sender::register_hooks();
 	\GatherGrove\Core\Pwa\Push\Notifier::register_hooks();
+
+	/*
+	 * ADR 0017 step 3: the mail webhook receiver. A token-guarded guest route
+	 * that answers 403 until a connection registers webhooks against it (the
+	 * token does not exist before then). It announces provider events on
+	 * `gather_grove/mail/event`; nothing in core listens yet.
+	 */
+	\GatherGrove\Core\Mail\Webhooks\Receiver::register_hooks();
+
+	/*
+	 * ADR 0017 step 4: the router. Every wp_mail() through the studio's own
+	 * provider -- but only once the connection is verified AND the studio has
+	 * switched routing on (both off on every site today). Until then it
+	 * returns null and WordPress sends exactly as before.
+	 */
+	\GatherGrove\Core\Mail\Router::register_hooks();
+
+	/*
+	 * Message "sent" announcements (0.69.0, bundle-handshakes §2.16). A plugin
+	 * tags a wp_mail() with MessageRegistry::tag(); this strips the tag lines
+	 * on the `wp_mail` filter (they never reach a provider or PHPMailer) and
+	 * announces the successful send on `gather_grove/messages/sent`. Wired
+	 * from the winning copy only, so a site where five plugins vendor core
+	 * still announces each send once. Core stores nothing; Pulse listens.
+	 */
+	\GatherGrove\Core\Messages\SentTracker::register_hooks();
+
+	/*
+	 * WordPress's own emails (password reset, new user, password changed, …)
+	 * tagged `wordpress.*` so SentTracker announces them by type (0.70.0,
+	 * bundle-handshakes §2.16 step 9). Since 0.70.0 SentTracker also
+	 * announces untagged sends and failures, so every email has a record.
+	 */
+	\GatherGrove\Core\Messages\WordPressMail::register_hooks();
 }
