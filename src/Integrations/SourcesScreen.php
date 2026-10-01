@@ -170,6 +170,20 @@ final class SourcesScreen
         return $databases;
     }
 
+    /**
+     * Source id => its display name, for screens that name a source.
+     *
+     * @return array<string,string>
+     */
+    public function sourceLabels(): array
+    {
+        $out = [];
+        foreach ($this->registry->status() as $row) {
+            $out[$row['id']] = $row['label'];
+        }
+        return $out;
+    }
+
     public function render(): void
     {
         $stats   = $this->logger->sourceStats();

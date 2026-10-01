@@ -124,6 +124,7 @@ final class Ui
             'aggregate_skipped' => 'warning',
             'body_skipped'      => 'warning',
             'date_repaired'     => 'info',
+            'mail_failed'       => 'warning',
         ][$action] ?? 'neutral';
     }
 

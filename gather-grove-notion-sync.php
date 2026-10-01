@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Gather Grove Sync for Notion
  * Description:       Sync WordPress data to Notion — Elementor, Contact Form 7, WPForms, Fluent Forms, WooCommerce orders, incoming webhooks, and any source via the public API. Auto-extends columns, merges duplicates, routes per form, backfills history.
- * Version:           0.52.1
+ * Version:           0.52.2
  * Author:            Rob Hewitt / Gather Grove
  * Author URI:        https://gathergrove.io
  * License:           GPL-2.0-or-later
@@ -18,7 +18,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('GATHER_GROVE_NOTION_SYNC_VERSION', '0.52.1');
+define('GATHER_GROVE_NOTION_SYNC_VERSION', '0.52.2');
 define('GATHER_GROVE_NOTION_SYNC_PLUGIN_FILE', __FILE__);
 define('GATHER_GROVE_NOTION_SYNC_PLUGIN_DIR', plugin_dir_path(__FILE__));
 

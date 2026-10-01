@@ -707,7 +707,7 @@ final class Settings extends Admin\Screen
                             <input type="text" id="notion-db" name="<?php echo esc_attr(Plugin::OPTION_DATABASE_ID); ?>" value="<?php echo esc_attr($databaseId); ?>" class="regular-text" />
                             <button type="button" class="button" id="ns-db-picker-btn"<?php echo $hasToken ? '' : ' disabled'; ?>><?php echo esc_html__('Pick from your Notion databases', 'gather-grove-notion-sync'); ?></button>
                             <div id="ns-db-picker-results" style="margin-top:10px;"></div>
-                            <p class="description"><?php $this->help(__('The 32-character ID from the database URL (the part before <code>?v=</code>). Forms without a per-form override (set below in <strong>Form Selection</strong>) land here. Don\'t have one? Use <strong>Create a Notion Database</strong> below.', 'gather-grove-notion-sync')); ?></p>
+                            <p class="description"><?php $this->help(__('The 32-character ID from the database URL (the part before <code>?v=</code>). Forms without a per-form override (set below in <strong>Form Selection</strong>) land here. Don\'t have one? Use <strong>Create a Notion database</strong> below.', 'gather-grove-notion-sync')); ?></p>
                         </td>
                     </tr>
                 </table>
@@ -723,9 +723,9 @@ final class Settings extends Admin\Screen
                                 <p class="description">
                                     <?php if ($hasToken) : ?>
                                         <?php if ($this->tokenStore->isPlaintext()) : ?>
-                                            <?php $this->help(__('⚠ A token is saved, but it could not be encrypted on this server and is stored as readable text. Anyone who can read your database can read it. Ask your host whether OpenSSL supports AES-256-GCM, then save the token again. Leave blank to keep it; enter a new value to replace.', 'gather-grove-notion-sync')); ?>
+                                            <?php $this->help(__('⚠ A token is saved, but it could not be encrypted on this server and is stored as readable text. Anyone who can read your database can read it. Ask your host whether OpenSSL supports AES-256-GCM, then save the token again. Leave blank to keep it, enter a new value to replace it, or use <strong>Disconnect</strong> above to remove it.', 'gather-grove-notion-sync')); ?>
                                         <?php else : ?>
-                                            <?php $this->help(__('🔒 A token is saved (encrypted at rest using AES-256-GCM with a key derived from your <code>AUTH_KEY</code>). Leave blank to keep it; enter a new value to replace.', 'gather-grove-notion-sync')); ?>
+                                            <?php $this->help(__('🔒 A token is saved (encrypted at rest using AES-256-GCM with a key derived from your <code>AUTH_KEY</code>). Leave blank to keep it, enter a new value to replace it, or use <strong>Disconnect</strong> above to remove it.', 'gather-grove-notion-sync')); ?>
                                         <?php endif; ?>
                                     <?php else : ?>
                                         <?php $this->help(__('Stored encrypted at rest using AES-256-GCM with a key derived from your <code>AUTH_KEY</code>.', 'gather-grove-notion-sync')); ?>
@@ -952,6 +952,19 @@ Submitted At -> Received', 'gather-grove-notion-sync'); ?>"><?php echo esc_texta
                         <span class="description" style="margin-left:8px;"><?php echo esc_html__('A manual token is currently saved — connecting via OAuth will replace it.', 'gather-grove-notion-sync'); ?></span>
                     <?php endif; ?>
                 </form>
+                <?php if ($hasToken) : ?>
+                    <?php
+                    // A pasted token used to have no way out: a blank field keeps
+                    // it, and Disconnect was only offered to one-click
+                    // connections. Same handler, nonce and capability check.
+                    ?>
+                    <form method="post" action="<?php echo esc_url($postUrl); ?>" style="margin-top:12px;">
+                        <?php wp_nonce_field(OAuthConnect::ACTION_DISCONNECT); ?>
+                        <input type="hidden" name="action" value="<?php echo esc_attr(OAuthConnect::ACTION_DISCONNECT); ?>" />
+                        <button type="submit" class="button"><?php echo esc_html__('Disconnect', 'gather-grove-notion-sync'); ?></button>
+                        <span class="description" style="margin-left:8px;"><?php echo esc_html__('Removes the stored token. Your database choice and field mappings are kept.', 'gather-grove-notion-sync'); ?></span>
+                    </form>
+                <?php endif; ?>
             <?php endif; ?>
         <?php Ui::cardClose(); ?>
         <?php
@@ -993,7 +1006,7 @@ Submitted At -> Received', 'gather-grove-notion-sync'); ?>"><?php echo esc_texta
             <tr>
                 <th scope="row"></th>
                 <td>
-                    <button type="button" class="button button-primary" id="ns-create-db-btn" disabled><?php echo esc_html__('Create Database', 'gather-grove-notion-sync'); ?></button>
+                    <button type="button" class="button button-primary" id="ns-create-db-btn" disabled><?php echo esc_html__('Create database', 'gather-grove-notion-sync'); ?></button>
                     <span id="ns-create-db-status" style="margin-left:10px;"></span>
                     <div id="ns-create-db-result" style="margin-top:10px;"></div>
                 </td>
@@ -1004,7 +1017,7 @@ Submitted At -> Received', 'gather-grove-notion-sync'); ?>"><?php echo esc_texta
 
     private function renderCurrentColumns(): void
     {
-        $dbs = $this->databaseRouter->allDatabaseIds();
+        $dbs = $this->databaseRouter->databasesInUse();
         if ($dbs === []) {
             Ui::emptyState(
                 __('No database configured yet', 'gather-grove-notion-sync'),
@@ -1015,7 +1028,7 @@ Submitted At -> Received', 'gather-grove-notion-sync'); ?>"><?php echo esc_texta
             return;
         }
         echo '<p class="description">';
-        $this->help(__('Pulled from the cached schema. If a database is missing from this list or columns look stale, run <strong>Test Connection &amp; Refresh Schema</strong> on the <strong>Tools</strong> tab to refetch.', 'gather-grove-notion-sync'));
+        $this->help(__('Pulled from the cached schema. If a database is missing from this list or columns look stale, run <strong>Test connection &amp; refresh schema</strong> on the <strong>Tools</strong> tab to refetch.', 'gather-grove-notion-sync'));
         echo '</p>';
         foreach ($dbs as $dbId) {
             // ⚠ cachedSchema(), not getSchema(). The "schema not cached" branch
@@ -1028,7 +1041,7 @@ Submitted At -> Received', 'gather-grove-notion-sync'); ?>"><?php echo esc_texta
                 printf(
                     '<details style="margin-bottom:8px;"><summary><code>%1$s</code> — <em>%2$s</em></summary></details>',
                     esc_html($shortId),
-                    esc_html__('schema not cached (run Test Connection)', 'gather-grove-notion-sync')
+                    esc_html__('schema not cached (run Test connection & refresh schema)', 'gather-grove-notion-sync')
                 );
                 continue;
             }
@@ -1059,7 +1072,7 @@ Submitted At -> Received', 'gather-grove-notion-sync'); ?>"><?php echo esc_texta
         $test = (array) get_option(Plugin::OPTION_LAST_CONNECTION_TEST, []);
         if ($test === []) {
             Ui::banner(
-                __('Connection has not been tested yet. Save your credentials, then run <strong>Test Connection &amp; Refresh Schema</strong> on the <strong>Tools</strong> tab.', 'gather-grove-notion-sync'),
+                __('Connection has not been tested yet. Save your credentials, then run <strong>Test connection &amp; refresh schema</strong> on the <strong>Tools</strong> tab.', 'gather-grove-notion-sync'),
                 'info'
             );
             return;
@@ -1121,13 +1134,15 @@ Submitted At -> Received', 'gather-grove-notion-sync'); ?>"><?php echo esc_texta
 
     private function renderPerDatabaseRenames(): void
     {
-        $allIds = $this->databaseRouter->allDatabaseIds();
+        $allIds = $this->databaseRouter->databasesInUse();
         if ($allIds === []) {
             return;
         }
         $perDb     = $this->columnRenamer->getPerDatabaseMap();
         $defaultId = $this->databaseRouter->defaultDatabaseId();
         $overrides = $this->databaseRouter->overrides();
+        $sources   = $this->databaseRouter->sourceOverrides();
+        $sourceLabels = $this->sourcesScreen->sourceLabels();
         $forms     = $this->formRegistry->all();
 
         // Map databaseId → human label (default DB or list of forms routed to it)
@@ -1144,6 +1159,15 @@ Submitted At -> Received', 'gather-grove-notion-sync'); ?>"><?php echo esc_texta
                         /* translators: %s: the form's name. */
                         __('Form: %s', 'gather-grove-notion-sync'),
                         $name
+                    );
+                }
+            }
+            foreach ($sources as $sourceId => $dbId) {
+                if (DatabaseRouter::sanitizeId($dbId) === $id) {
+                    $bits[] = sprintf(
+                        /* translators: %s: a source's name, e.g. "Gather Grove Booking". */
+                        __('Source: %s', 'gather-grove-notion-sync'),
+                        $sourceLabels[$sourceId] ?? $sourceId
                     );
                 }
             }

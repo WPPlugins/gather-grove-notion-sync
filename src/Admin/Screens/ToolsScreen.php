@@ -178,7 +178,7 @@ final class ToolsScreen extends Screen
 
         $this->formDefinitions->clearCache();
 
-        $allDbs = $this->databaseRouter->allDatabaseIds();
+        $allDbs = $this->databaseRouter->databasesInUse();
         $now    = time();
 
         if ($allDbs === []) {
@@ -576,7 +576,7 @@ final class ToolsScreen extends Screen
             <?php if ($knownForms === []) : ?>
                 <?php Ui::emptyState(
                 __('No forms discovered yet', 'gather-grove-notion-sync'),
-                __('Submit at least one form, or run <strong>Test Connection &amp; Refresh Schema</strong>, so the plugin can discover your form IDs — then come back and pick which ones to backfill.', 'gather-grove-notion-sync'),
+                __('Submit at least one form, or run <strong>Test connection &amp; refresh schema</strong>, so the plugin can discover your form IDs — then come back and pick which ones to backfill.', 'gather-grove-notion-sync'),
                 '',
                 true
             ); ?>

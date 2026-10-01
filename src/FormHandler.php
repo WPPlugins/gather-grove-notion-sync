@@ -30,7 +30,7 @@ final class FormHandler
         }
 
         [$formId, $formName] = $this->extractFormMeta($record);
-        $this->formRegistry->record($formId, $formName);
+        $this->formRegistry->record($formId, $formName, FormRegistry::SOURCE_ELEMENTOR);
 
         if (!$this->formRegistry->isInScope($formId)) {
             return;

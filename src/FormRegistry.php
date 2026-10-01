@@ -25,7 +25,29 @@ final class FormRegistry
     /** Longest form id and name kept, so one caller can't store prose here. */
     private const MAX_LENGTH = 200;
 
-    public function record(string $formId, string $formName): void
+    /**
+     * Form ids the bundled sources use, for entries recorded before the source
+     * was stored alongside them (0.52.2). Prefix => source id.
+     */
+    private const SOURCE_PREFIXES = [
+        'cf7-'               => 'cf7',
+        'wpforms-'           => 'wpforms',
+        'fluentforms-'       => 'fluentforms',
+        'woocommerce-orders' => 'woocommerce',
+        'booking'            => 'booking',
+        'pulse-members'      => 'pulse',
+    ];
+
+    /** The source id an Elementor Pro form is recorded under. */
+    public const SOURCE_ELEMENTOR = 'elementor';
+
+    /**
+     * @param string $source The source that sent it (`elementor`, `cf7`,
+     *                       `booking`, `api`, …). Stored so the Forms tab can
+     *                       tell which switch governs the form: Sync mode
+     *                       applies to Elementor forms only.
+     */
+    public function record(string $formId, string $formName, string $source = ''): void
     {
         if ($formId === '') {
             return;
@@ -33,10 +55,17 @@ final class FormRegistry
         $formId = self::clamp($formId);
         $known  = (array) get_option(Plugin::OPTION_KNOWN_FORMS, []);
 
-        $known[$formId] = [
+        $entry = [
             'name'      => self::clamp($formName !== '' ? $formName : $formId),
             'last_seen' => time(),
         ];
+        $source = (string) preg_replace('/[^a-z0-9_-]/', '', strtolower($source));
+        if ($source !== '') {
+            $entry['source'] = $source;
+        } elseif (isset($known[$formId]['source'])) {
+            $entry['source'] = (string) $known[$formId]['source'];
+        }
+        $known[$formId] = $entry;
 
         if (count($known) > self::MAX_FORMS) {
             // Newest-seen wins. uasort is stable in PHP 8, so ids seen in the
@@ -94,6 +123,46 @@ final class FormRegistry
 
         uasort($out, static fn(array $a, array $b): int => strcasecmp($a['name'], $b['name']));
         return $out;
+    }
+
+    /**
+     * Which source a known form comes from: the one recorded with it, or for
+     * an entry recorded before sources were stored, the one its id's shape
+     * says. Anything else is treated as an Elementor form, which is what every
+     * entry was before the other sources registered theirs.
+     */
+    public function sourceOf(string $formId): string
+    {
+        $known  = (array) get_option(Plugin::OPTION_KNOWN_FORMS, []);
+        $stored = is_array($known[$formId] ?? null) ? (string) ($known[$formId]['source'] ?? '') : '';
+        if ($stored !== '') {
+            return $stored;
+        }
+        foreach (self::SOURCE_PREFIXES as $prefix => $source) {
+            if (str_starts_with($formId, $prefix)) {
+                return $source;
+            }
+        }
+        return self::SOURCE_ELEMENTOR;
+    }
+
+    /**
+     * Whether a form's entries currently reach Notion.
+     *
+     * Sync mode ("All forms" / "Only selected forms") is an Elementor setting;
+     * every other source is switched on or off as a whole on the Sources tab.
+     * Asking isInScope() about a Contact Form 7 form reported it "Not synced"
+     * under "Only selected forms" while its entries were syncing fine.
+     */
+    public function isSynced(string $formId): bool
+    {
+        $source = $this->sourceOf($formId);
+        if ($source === self::SOURCE_ELEMENTOR || $source === 'live' || $source === 'backfill') {
+            return $this->isInScope($formId);
+        }
+
+        $disabled = get_option(Plugin::OPTION_SOURCE_DISABLED, []);
+        return !is_array($disabled) || !in_array($source, array_map('strval', $disabled), true);
     }
 
     public function isInScope(string $formId): bool

@@ -112,6 +112,9 @@ final class PulseIntegration extends AbstractIntegration
         Api::upsert_row([
             'source'  => $this->id(),
             'formId'  => 'pulse-members',
+            // The stable source label. The member's name is the row's title,
+            // never its form name — see Api::upsert_row().
+            'formName' => $this->label(),
             'matchOn' => 'Email',
             'row'     => $row,
             'title'   => $name !== '' ? $name : $email,

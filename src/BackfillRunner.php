@@ -310,7 +310,7 @@ final class BackfillRunner
         }
 
         foreach ($seenForms as $seenFormId => $seenFormName) {
-            $this->formRegistry->record((string) $seenFormId, (string) $seenFormName);
+            $this->formRegistry->record((string) $seenFormId, (string) $seenFormName, FormRegistry::SOURCE_ELEMENTOR);
         }
 
         return [

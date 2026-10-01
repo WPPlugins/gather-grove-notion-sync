@@ -181,7 +181,7 @@ final class ActivityScreen extends Screen
                         <td>
                             <?php if ($action === 'failed' && !empty($row->error)) : ?>
                                 <code style="color:#a00;"><?php echo esc_html((string) $row->error); ?></code>
-                            <?php elseif ($action === 'dedup_conflict' && !empty($row->error)) : ?>
+                            <?php elseif (in_array($action, ['dedup_conflict', 'mail_failed'], true) && !empty($row->error)) : ?>
                                 <code style="color:#b8860b;"><?php echo esc_html((string) $row->error); ?></code>
                             <?php elseif (!empty($row->notion_page_id)) :
                                 $pid = str_replace('-', '', (string) $row->notion_page_id);

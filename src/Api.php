@@ -134,7 +134,7 @@ final class Api
         // because being listed is what gives it a row to attach a per-form
         // database override to. Recording it is an idempotent upsert of
         // (name, last_seen), so repeat submissions just refresh the timestamp.
-        self::$formRegistry?->record($formId, (string) ($payload['formName'] ?? ''));
+        self::$formRegistry?->record($formId, (string) ($payload['formName'] ?? ''), $source !== '' ? $source : 'api');
 
         $databaseId = self::$router->resolve($formId, $source);
         if ($databaseId === '') {
@@ -177,9 +177,15 @@ final class Api
      *     'source'  => 'pulse',                 // routes to a database
      *     'matchOn' => 'Email',                 // the column that identifies the row
      *     'row'     => [ 'Email' => 'ada@example.com', 'Stage' => 'Member' ],
-     *     'title'   => 'Ada Lovelace',          // optional, used only on create
+     *     'title'   => 'Ada Lovelace',          // optional, the row's title; used only on create
+     *     'formName'=> 'Gather Grove Pulse',    // optional, the stable source label
      * ] );
      * ```
+     *
+     * ⚠ `title` names the ROW, `formName` names where it came from. They were
+     * once the same value: the member's name went into Form Name and the Forms
+     * Submitted tags, and renamed the source under Discovered forms after
+     * whichever member synced last. `formName` defaults to the form id.
      *
      * @param array<string,mixed> $payload
      * @return 'created'|'updated'|'failed'|'skipped'|'disabled'
@@ -216,15 +222,18 @@ final class Api
             ];
         }
 
-        $source = (string) ($payload['source'] ?? 'api');
+        $source   = (string) ($payload['source'] ?? 'api');
+        $formId   = (string) ($payload['formId'] ?? $source);
+        $formName = trim((string) ($payload['formName'] ?? ''));
 
         return self::record([
             // 🔑 scope: 'shared' on every column. A row projected from another
             // plugin must land in the columns it names — `Stage`, not
             // `Pulse: Stage`. The form-name prefix exists to stop two forms
             // colliding, and there is no form here.
-            'formId'      => (string) ($payload['formId'] ?? $source),
-            'formName'    => (string) ($payload['title'] ?? ''),
+            'formId'      => $formId,
+            'formName'    => $formName !== '' ? $formName : $formId,
+            'title'       => (string) ($payload['title'] ?? ''),
             'fields'      => $fields,
             'sourceUrl'   => $payload['sourceUrl'] ?? null,
             'submittedAt' => $payload['submittedAt'] ?? null,

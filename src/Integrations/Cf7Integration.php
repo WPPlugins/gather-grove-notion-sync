@@ -8,9 +8,12 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+use GatherGrove\NotionSync\Logger;
+
 /**
- * Contact Form 7 → Notion. Fires on a successful submission, maps each form
- * tag to the normalized payload, and pushes through the shared syncer.
+ * Contact Form 7 → Notion. Captures every accepted submission, whatever
+ * happened to its email, maps each form tag to the normalized payload, and
+ * pushes through the shared syncer.
  */
 final class Cf7Integration extends AbstractIntegration
 {
@@ -31,6 +34,13 @@ final class Cf7Integration extends AbstractIntegration
         'text'       => 'text',
     ];
 
+    /**
+     * The `wpcf7_submit` statuses that mean "a real, valid entry". Spam,
+     * validation failures, a missing acceptance and a submission another
+     * plugin aborted are not entries. Same set Flamingo stores, minus spam.
+     */
+    private const CAPTURED_STATUSES = ['mail_sent', 'mail_failed'];
+
     public function id(): string
     {
         return 'cf7';
@@ -48,40 +58,65 @@ final class Cf7Integration extends AbstractIntegration
 
     public function register(): void
     {
-        // 🚨 Both hooks, because a valid submission does not always send mail.
-        //
-        // `wpcf7_mail_sent` was the only one, and the docblock claimed it
-        // covered "mail sent / skipped-but-valid". It does not: CF7 fires
-        // `wpcf7_skipped_mail` when the mail step is turned off (a common
-        // setup — the form stores to Flamingo and syncs onward, which is
-        // exactly this plugin's case), and neither that nor an SMTP failure
-        // fires `wpcf7_mail_sent`. So a site whose mail credentials expired
-        // kept accepting submissions while nothing reached Notion and nothing
-        // reached the activity log either — the handler returns before any
-        // logging, so there was no trace to find.
-        //
-        // Both hooks pass the same WPCF7_ContactForm and a submission cannot
-        // fire both, so handle() needs no guard against a double.
-        add_action('wpcf7_mail_sent', [$this, 'handle'], 10, 1);
-        add_action('wpcf7_skipped_mail', [$this, 'handle'], 10, 1);
+        // 🚨 `wpcf7_submit`, not the mail hooks. This used to listen on
+        // `wpcf7_mail_sent` (+ a `wpcf7_skipped_mail` CF7 never fires; a
+        // skipped mail step reports mail_sent), so a form whose email FAILED —
+        // expired SMTP credentials, a host blocking mail — accepted the
+        // visitor's entry and sent nothing to Notion and nothing to the
+        // activity log. `wpcf7_submit` fires once per submission with its
+        // status, which is also how Flamingo stores entries; one hook means one
+        // row, however the mail step went.
+        add_action('wpcf7_submit', [$this, 'handleSubmit'], 10, 2);
     }
 
-    public function handle(mixed $contactForm): void
+    /**
+     * @param mixed $contactForm WPCF7_ContactForm
+     * @param mixed $result      the submission result; `status` is what matters
+     */
+    public function handleSubmit(mixed $contactForm, mixed $result = []): void
     {
-        if (!is_object($contactForm) || !method_exists($contactForm, 'id')) {
+        $status = is_array($result) ? (string) ($result['status'] ?? '') : '';
+        if (!in_array($status, self::CAPTURED_STATUSES, true)) {
             return;
         }
-        if (!class_exists('WPCF7_Submission')) {
+
+        $captured = $this->capture($contactForm);
+        if ($captured === null || $status !== 'mail_failed') {
             return;
+        }
+
+        [$formId, $formName] = $captured;
+        (new Logger())->record([
+            'form_id'   => $formId,
+            'form_name' => $formName,
+            'action'    => 'mail_failed',
+            'error'     => 'Contact Form 7 could not send this form\'s email. The entry was still sent to Notion; check the site\'s email sending.',
+            'source'    => $this->id(),
+        ]);
+    }
+
+    /**
+     * Push the current submission. Returns [formId, formName], or null when
+     * there was nothing to send.
+     *
+     * @return array{0:string,1:string}|null
+     */
+    private function capture(mixed $contactForm): ?array
+    {
+        if (!is_object($contactForm) || !method_exists($contactForm, 'id')) {
+            return null;
+        }
+        if (!class_exists('WPCF7_Submission')) {
+            return null;
         }
         $submission = \WPCF7_Submission::get_instance();
         if (!is_object($submission) || !method_exists($submission, 'get_posted_data')) {
-            return;
+            return null;
         }
 
         $posted = $submission->get_posted_data();
         if (!is_array($posted) || $posted === []) {
-            return;
+            return null;
         }
 
         $types  = $this->tagTypes($contactForm);
@@ -98,12 +133,14 @@ final class Cf7Integration extends AbstractIntegration
         }
 
         if ($fields === []) {
-            return;
+            return null;
         }
 
         $formId   = 'cf7-' . (string) $contactForm->id();
         $formName = method_exists($contactForm, 'title') ? (string) $contactForm->title() : $formId;
         $this->push($formId, $formName, $fields);
+
+        return [$formId, $formName];
     }
 
     /**

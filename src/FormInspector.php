@@ -71,7 +71,9 @@ final class FormInspector
             $name      = (string) ($registered[$id]['name'] ?? $defined[$id]['name'] ?? $id);
             $lastSeen  = (int) ($registered[$id]['last_seen'] ?? 0);
             $fields    = (array) ($defined[$id]['fields'] ?? []);
-            $dbId      = $this->router->resolve($id);
+            // With its source, so a form routed by a Sources-tab database shows
+            // that database rather than the default.
+            $dbId      = $this->router->resolve($id, $this->registry->sourceOf($id));
             $out[] = [
                 'id'             => $id,
                 'name'           => $name !== '' ? $name : $id,
@@ -79,7 +81,7 @@ final class FormInspector
                 'field_count'    => count($fields),
                 'database_id'    => $dbId,
                 'database_short' => $dbId !== '' ? DatabaseRouter::shortId($dbId) : '',
-                'in_scope'       => $this->registry->isInScope($id),
+                'in_scope'       => $this->registry->isSynced($id),
             ];
         }
 

@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Gather Grove Sync for Notion 0.52.1\n"
+"Project-Id-Version: Gather Grove Sync for Notion 0.52.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/gather-grove-notion-sync\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-09-30T20:25:51+00:00\n"
+"POT-Creation-Date: 2026-09-30T22:51:41+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: gather-grove-notion-sync\n"
@@ -93,6 +93,10 @@ msgstr ""
 
 #: src/Admin/Screen.php:135
 msgid "date repaired"
+msgstr ""
+
+#: src/Admin/Screen.php:136
+msgid "mail failed"
 msgstr ""
 
 #: src/Admin/Screens/ActivityScreen.php:67
@@ -193,7 +197,7 @@ msgstr ""
 #: src/Admin/Screens/ActivityScreen.php:165
 #: src/Admin/Screens/FormsScreen.php:228
 #: src/Admin/Screens/FormsScreen.php:297
-#: src/Settings.php:1074
+#: src/Settings.php:1087
 #, php-format
 msgid "%s ago"
 msgstr ""
@@ -268,7 +272,7 @@ msgid "Scope:"
 msgstr ""
 
 #: src/Admin/Screens/FormsScreen.php:291
-#: src/Integrations/SourcesScreen.php:409
+#: src/Integrations/SourcesScreen.php:423
 msgid "Active"
 msgstr ""
 
@@ -289,7 +293,7 @@ msgid "Try <strong>Rescan forms</strong> above — it clears the cache and rewal
 msgstr ""
 
 #: src/Admin/Screens/FormsScreen.php:333
-#: src/Settings.php:974
+#: src/Settings.php:987
 msgctxt "separator between field names in a list"
 msgid ", "
 msgstr ""
@@ -571,7 +575,7 @@ msgid "No forms discovered yet"
 msgstr ""
 
 #: src/Admin/Screens/ToolsScreen.php:579
-msgid "Submit at least one form, or run <strong>Test Connection &amp; Refresh Schema</strong>, so the plugin can discover your form IDs — then come back and pick which ones to backfill."
+msgid "Submit at least one form, or run <strong>Test connection &amp; refresh schema</strong>, so the plugin can discover your form IDs — then come back and pick which ones to backfill."
 msgstr ""
 
 #: src/Admin/Screens/ToolsScreen.php:584
@@ -590,125 +594,125 @@ msgstr ""
 msgid "Reset sync record"
 msgstr ""
 
-#: src/Integrations/SourcesScreen.php:195
+#: src/Integrations/SourcesScreen.php:209
 #: src/Settings.php:580
 #: src/Settings.php:667
 msgid "Sources"
 msgstr ""
 
-#: src/Integrations/SourcesScreen.php:196
+#: src/Integrations/SourcesScreen.php:210
 msgid "Where your data comes from. Installed form and store plugins sync to Notion automatically — flip a source off, or send it to a different database."
 msgstr ""
 
 #. translators: %s: name of the default Notion database, wrapped in <strong>.
-#: src/Integrations/SourcesScreen.php:204
+#: src/Integrations/SourcesScreen.php:218
 #, php-format
 msgid "Default database: %s."
 msgstr ""
 
-#: src/Integrations/SourcesScreen.php:210
+#: src/Integrations/SourcesScreen.php:224
 msgid "Sources cannot sync until a default database is set. Finish setup on the Setup tab, then come back."
 msgstr ""
 
-#: src/Integrations/SourcesScreen.php:212
+#: src/Integrations/SourcesScreen.php:226
 msgid "No default database yet"
 msgstr ""
 
 #. translators: %s: link to the Forms tab, already wrapped in an anchor.
-#: src/Integrations/SourcesScreen.php:245
+#: src/Integrations/SourcesScreen.php:259
 #, php-format
 msgid "Manage Elementor forms, per-form routing, and field mapping on the %s."
 msgstr ""
 
-#: src/Integrations/SourcesScreen.php:247
+#: src/Integrations/SourcesScreen.php:261
 msgid "Forms tab"
 msgstr ""
 
-#: src/Integrations/SourcesScreen.php:276
+#: src/Integrations/SourcesScreen.php:290
 msgid "Sync to Notion"
 msgstr ""
 
-#: src/Integrations/SourcesScreen.php:279
+#: src/Integrations/SourcesScreen.php:293
 msgid "Database"
 msgstr ""
 
 #. translators: %s: the name of the plugin providing this source, e.g. "WooCommerce".
-#: src/Integrations/SourcesScreen.php:287
+#: src/Integrations/SourcesScreen.php:301
 #, php-format
 msgid "Not installed. Activate %s and it syncs automatically."
 msgstr ""
 
-#: src/Integrations/SourcesScreen.php:305
+#: src/Integrations/SourcesScreen.php:319
 msgid "default (database ID)"
 msgstr ""
 
 #. translators: %s: name of the default Notion database.
-#: src/Integrations/SourcesScreen.php:314
+#: src/Integrations/SourcesScreen.php:328
 #, php-format
 msgid "Default — %s"
 msgstr ""
 
 #. translators: %s: a Notion database ID typed in by hand rather than picked from the list.
-#: src/Integrations/SourcesScreen.php:330
+#: src/Integrations/SourcesScreen.php:344
 #, php-format
 msgid "%s (custom)"
 msgstr ""
 
-#: src/Integrations/SourcesScreen.php:346
+#: src/Integrations/SourcesScreen.php:360
 msgid "Incoming Webhook"
 msgstr ""
 
-#: src/Integrations/SourcesScreen.php:349
+#: src/Integrations/SourcesScreen.php:363
 msgid "Let Zapier, Make, n8n, or any service POST JSON straight to Notion."
 msgstr ""
 
-#: src/Integrations/SourcesScreen.php:352
+#: src/Integrations/SourcesScreen.php:366
 msgid "Endpoint URL"
 msgstr ""
 
-#: src/Integrations/SourcesScreen.php:358
+#: src/Integrations/SourcesScreen.php:372
 msgid "Secret is set via the <code>GATHER_GROVE_NOTION_SYNC_WEBHOOK_SECRET</code> constant in wp-config.php."
 msgstr ""
 
-#: src/Integrations/SourcesScreen.php:363
+#: src/Integrations/SourcesScreen.php:377
 msgid "Secret"
 msgstr ""
 
-#: src/Integrations/SourcesScreen.php:364
+#: src/Integrations/SourcesScreen.php:378
 msgid "(send as the <code>X-GG-Webhook-Secret</code> header)"
 msgstr ""
 
-#: src/Integrations/SourcesScreen.php:369
+#: src/Integrations/SourcesScreen.php:383
 msgid "•••••••• (set — generate to replace)"
 msgstr ""
 
-#: src/Integrations/SourcesScreen.php:370
+#: src/Integrations/SourcesScreen.php:384
 msgid "not set — generate to enable"
 msgstr ""
 
-#: src/Integrations/SourcesScreen.php:373
+#: src/Integrations/SourcesScreen.php:387
 msgid "Generate secret"
 msgstr ""
 
-#: src/Integrations/SourcesScreen.php:375
+#: src/Integrations/SourcesScreen.php:389
 msgid "Disable (clear secret)"
 msgstr ""
 
-#: src/Integrations/SourcesScreen.php:402
+#: src/Integrations/SourcesScreen.php:416
 msgid "Not installed"
 msgstr ""
 
-#: src/Integrations/SourcesScreen.php:406
+#: src/Integrations/SourcesScreen.php:420
 #: assets/admin/js/notion-sync-sources.js:69
 msgid "Off"
 msgstr ""
 
-#: src/Integrations/SourcesScreen.php:416
+#: src/Integrations/SourcesScreen.php:430
 msgid "Nothing synced yet."
 msgstr ""
 
 #. translators: %s: number of records synced to Notion from this source.
-#: src/Integrations/SourcesScreen.php:421
+#: src/Integrations/SourcesScreen.php:435
 #, php-format
 msgid "%s synced"
 msgid_plural "%s synced"
@@ -716,7 +720,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: count synced, e.g. "12 synced". 2: human-readable time difference, e.g. "3 hours".
-#: src/Integrations/SourcesScreen.php:430
+#: src/Integrations/SourcesScreen.php:444
 #, php-format
 msgid "%1$s · last %2$s ago"
 msgstr ""
@@ -894,7 +898,7 @@ msgid "Pick from your Notion databases"
 msgstr ""
 
 #: src/Settings.php:710
-msgid "The 32-character ID from the database URL (the part before <code>?v=</code>). Forms without a per-form override (set below in <strong>Form Selection</strong>) land here. Don't have one? Use <strong>Create a Notion Database</strong> below."
+msgid "The 32-character ID from the database URL (the part before <code>?v=</code>). Forms without a per-form override (set below in <strong>Form Selection</strong>) land here. Don't have one? Use <strong>Create a Notion database</strong> below."
 msgstr ""
 
 #: src/Settings.php:716
@@ -918,11 +922,11 @@ msgid "paste your Notion integration token (starts with secret_ or ntn_)"
 msgstr ""
 
 #: src/Settings.php:726
-msgid "⚠ A token is saved, but it could not be encrypted on this server and is stored as readable text. Anyone who can read your database can read it. Ask your host whether OpenSSL supports AES-256-GCM, then save the token again. Leave blank to keep it; enter a new value to replace."
+msgid "⚠ A token is saved, but it could not be encrypted on this server and is stored as readable text. Anyone who can read your database can read it. Ask your host whether OpenSSL supports AES-256-GCM, then save the token again. Leave blank to keep it, enter a new value to replace it, or use <strong>Disconnect</strong> above to remove it."
 msgstr ""
 
 #: src/Settings.php:728
-msgid "🔒 A token is saved (encrypted at rest using AES-256-GCM with a key derived from your <code>AUTH_KEY</code>). Leave blank to keep it; enter a new value to replace."
+msgid "🔒 A token is saved (encrypted at rest using AES-256-GCM with a key derived from your <code>AUTH_KEY</code>). Leave blank to keep it, enter a new value to replace it, or use <strong>Disconnect</strong> above to remove it."
 msgstr ""
 
 #: src/Settings.php:731
@@ -934,7 +938,7 @@ msgid "Create a Notion database"
 msgstr ""
 
 #: src/Settings.php:740
-#: src/Settings.php:1153
+#: src/Settings.php:1177
 msgid "(optional)"
 msgstr ""
 
@@ -983,7 +987,7 @@ msgid "Search parent page by title (blank = recent)"
 msgstr ""
 
 #: src/Settings.php:776
-#: src/Settings.php:983
+#: src/Settings.php:996
 msgid "Search"
 msgstr ""
 
@@ -1006,6 +1010,7 @@ msgid "leave blank to use default"
 msgstr ""
 
 #: src/Settings.php:815
+#: src/Settings.php:1009
 msgid "Create database"
 msgstr ""
 
@@ -1113,10 +1118,12 @@ msgid "since %s ago"
 msgstr ""
 
 #: src/Settings.php:942
+#: src/Settings.php:964
 msgid "Disconnect"
 msgstr ""
 
 #: src/Settings.php:943
+#: src/Settings.php:965
 msgid "Removes the stored token. Your database choice and field mappings are kept."
 msgstr ""
 
@@ -1128,111 +1135,113 @@ msgstr ""
 msgid "A manual token is currently saved — connecting via OAuth will replace it."
 msgstr ""
 
-#: src/Settings.php:965
+#: src/Settings.php:978
 msgid "Save a Notion integration token above first; this section will let you create a fresh database from inside the plugin."
 msgstr ""
 
 #. translators: %s: the four system column names, already joined into a list.
-#: src/Settings.php:972
+#: src/Settings.php:985
 #, php-format
 msgid "Creates a new Notion database under a page you pick. The integration must already be added to that page in Notion (open the page, click <code>•••</code> → <strong>Connections</strong> → add your integration). The new database starts with the title property and the four system columns the plugin writes to (%s); other columns auto-extend as forms submit."
 msgstr ""
 
-#: src/Settings.php:980
+#: src/Settings.php:993
 msgid "Find parent page"
 msgstr ""
 
-#: src/Settings.php:982
+#: src/Settings.php:995
 msgid "Search by title (or leave blank to list recent)"
 msgstr ""
 
-#: src/Settings.php:988
+#: src/Settings.php:1001
 msgid "New database title"
 msgstr ""
 
-#: src/Settings.php:990
+#: src/Settings.php:1003
 msgctxt "default title for a newly created Notion database"
 msgid "Form Submissions"
 msgstr ""
 
-#: src/Settings.php:996
-msgid "Create Database"
-msgstr ""
-
-#: src/Settings.php:1010
+#: src/Settings.php:1023
 msgid "No database configured yet"
 msgstr ""
 
-#: src/Settings.php:1011
+#: src/Settings.php:1024
 msgid "Once you connect Notion and choose a database above, its columns are listed here."
 msgstr ""
 
-#: src/Settings.php:1018
-msgid "Pulled from the cached schema. If a database is missing from this list or columns look stale, run <strong>Test Connection &amp; Refresh Schema</strong> on the <strong>Tools</strong> tab to refetch."
+#: src/Settings.php:1031
+msgid "Pulled from the cached schema. If a database is missing from this list or columns look stale, run <strong>Test connection &amp; refresh schema</strong> on the <strong>Tools</strong> tab to refetch."
 msgstr ""
 
-#: src/Settings.php:1031
-msgid "schema not cached (run Test Connection)"
+#: src/Settings.php:1044
+msgid "schema not cached (run Test connection & refresh schema)"
 msgstr ""
 
 #. translators: %s: number of columns in the Notion database.
-#: src/Settings.php:1043
+#: src/Settings.php:1056
 #, php-format
 msgid "%s column"
 msgid_plural "%s columns"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Settings.php:1062
-msgid "Connection has not been tested yet. Save your credentials, then run <strong>Test Connection &amp; Refresh Schema</strong> on the <strong>Tools</strong> tab."
+#: src/Settings.php:1075
+msgid "Connection has not been tested yet. Save your credentials, then run <strong>Test connection &amp; refresh schema</strong> on the <strong>Tools</strong> tab."
 msgstr ""
 
-#: src/Settings.php:1077
+#: src/Settings.php:1090
 msgid "just now"
 msgstr ""
 
-#: src/Settings.php:1080
+#: src/Settings.php:1093
 msgid "Connected to Notion."
 msgstr ""
 
-#: src/Settings.php:1081
+#: src/Settings.php:1094
 msgid "Connection issue."
 msgstr ""
 
 #. translators: %s: when the connection was last checked, e.g. "5 minutes ago".
-#: src/Settings.php:1085
+#: src/Settings.php:1098
 #, php-format
 msgid "Last checked %s."
 msgstr ""
 
-#: src/Settings.php:1106
+#: src/Settings.php:1119
 #: assets/admin/js/notion-sync-admin.js:264
 msgid "unknown error"
 msgstr ""
 
-#: src/Settings.php:1138
+#: src/Settings.php:1153
 msgid "Default database"
 msgstr ""
 
 #. translators: %s: the form's name.
-#: src/Settings.php:1145
+#: src/Settings.php:1160
 #, php-format
 msgid "Form: %s"
 msgstr ""
 
-#: src/Settings.php:1150
+#. translators: %s: a source's name, e.g. "Gather Grove Booking".
+#: src/Settings.php:1169
+#, php-format
+msgid "Source: %s"
+msgstr ""
+
+#: src/Settings.php:1174
 msgid "Configured database"
 msgstr ""
 
-#: src/Settings.php:1153
+#: src/Settings.php:1177
 msgid "Per-database overrides"
 msgstr ""
 
-#: src/Settings.php:1154
+#: src/Settings.php:1178
 msgid "When the same plugin-computed column name should map to <strong>different</strong> Notion column names in different databases (e.g. <code>Contact: Subject</code> → <code>Topic</code> in DB A but → <code>Inquiry</code> in DB B), put a per-DB override here. Per-database overrides take precedence over the global map above for that database; otherwise the global map applies."
 msgstr ""
 
-#: src/Settings.php:1168
+#: src/Settings.php:1192
 msgid ""
 "Contact: Subject -> Topic\n"
 "Submitted At -> Received in this DB"

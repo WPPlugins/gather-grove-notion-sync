@@ -11,8 +11,13 @@ if (!defined('ABSPATH')) {
 /**
  * Gather Grove Booking → Notion. Subscribes to the ecosystem activity stream
  * (`gather_grove/activity`) for booking-domain kinds and mirrors each event onto
- * the client's Notion row — one row per client (deduped by Email), with bookings,
+ * the client's Notion row — one row per client (matched on Email), with bookings,
  * attendance, and purchases appended to the page log. Makes Notion a studio CRM.
+ *
+ * 🚨 Matched on Email ALWAYS, not only when the site-wide dedup switch is on.
+ * That switch is off by default, and until 0.52.2 it governed this adapter too,
+ * so a studio following "one row per client" got a new row on every booking.
+ * The switch still governs ordinary form submissions.
  *
  * Reads only via WordPress core (user email/name) and Booking's documented,
  * read-stable Models (Session/Booking) — never by writing to Booking tables, per
@@ -94,7 +99,7 @@ final class BookingIntegration extends AbstractIntegration
         $fields[] = $this->field('activity', 'Activity', 'select', 'Booked');
         $this->appendSessionFields($fields, (int) $sessionId, (int) $bookingId);
 
-        $this->push('booking', 'Gather Grove Booking', $fields);
+        $this->push('booking', 'Gather Grove Booking', $fields, null, 'email');
     }
 
     /** @param mixed $activity the gather_grove/activity payload */
@@ -139,7 +144,7 @@ final class BookingIntegration extends AbstractIntegration
 
         $occurredAt  = (string) ($activity['occurred_at'] ?? '');
         $submittedAt = $occurredAt !== '' ? (strtotime($occurredAt) ?: time()) : time();
-        $this->push('booking', 'Gather Grove Booking', $fields, $submittedAt);
+        $this->push('booking', 'Gather Grove Booking', $fields, $submittedAt, 'email');
     }
 
     /** @param list<array<string,mixed>> $fields */

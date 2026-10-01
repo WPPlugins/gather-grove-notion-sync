@@ -4,7 +4,7 @@ Tags: notion, forms, woocommerce, elementor, sync
 Requires at least: 6.9
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 0.52.1
+Stable tag: 0.52.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -32,7 +32,7 @@ Gather Grove Sync for Notion sends your WordPress data to a Notion database — 
 
 1. Create a Notion integration at https://www.notion.so/profile/integrations and copy the token.
 2. Install and activate the plugin, then go to Settings → Gather Grove Sync for Notion.
-3. Paste the token (or use the one-click "Connect to Notion"). Either paste an existing database ID, or use the built-in **Create a Notion Database** tool to make a fresh one.
+3. Paste the token (or use the one-click "Connect to Notion"). Either paste an existing database ID, or use the built-in **Create a Notion database** tool to make a fresh one.
 4. The integration must be invited to your Notion database (in Notion: open the database → ··· → Connections → add your integration).
 5. Submit a form, place a WooCommerce order, or send a webhook — the plugin auto-creates whatever columns it needs and writes the record. See and control every source on the **Sources** tab.
 
@@ -41,14 +41,16 @@ Gather Grove Sync for Notion sends your WordPress data to a Notion database — 
 * The plugin does not provide a manual field-mapping UI — it owns the schema. Field labels become column names automatically. (If you need manual mapping, a different integration may suit you better.)
 * The Elementor source requires Elementor **Pro** (free Elementor has no form widget). Every other source — Contact Form 7, WPForms, Fluent Forms, WooCommerce, Gather Grove Booking, the webhook — works on its own.
 
+Read the full user guide at [gathergrove.io/docs/notion-sync](https://gathergrove.io/docs/notion-sync/).
+
 == Installation ==
 
 1. Upload the `gather-grove-notion-sync` folder to `/wp-content/plugins/`, **or** install via Plugins → Add New → Upload Plugin and choose the zip.
 2. Activate through the WordPress Plugins menu.
 3. Go to **Settings → Gather Grove Sync for Notion** and connect your Notion workspace (one-click "Connect to Notion", or paste an integration token).
-4. Either paste an existing database ID into the **Default Notion Database ID** field, or use the **Create a Notion Database** section to make a fresh one.
+4. Either paste an existing database ID into the **Default Notion Database ID** field, or use the **Create a Notion database** section to make a fresh one.
 5. In Notion, open the database as a full page → click `•••` → **Connections** → add your integration. (If you used the in-plugin creation tool, this is automatic.)
-6. Click **Test Connection & Refresh Schema** to verify everything's wired up.
+6. Click **Test connection & refresh schema** to verify everything's wired up.
 7. Submit a form on your site to test.
 
 == Frequently Asked Questions ==
@@ -93,9 +95,10 @@ Not in this release. Each form has at most one destination (its override, or the
 
 == External Services ==
 
-This plugin connects to two external services. Neither is contacted until you
-choose to connect the plugin to Notion, and nothing is transmitted on a fresh
-install that has not been configured.
+This plugin connects to four external services. None is contacted until you
+choose to connect it (to Notion, or to your own Postmark account) or, for web
+push, until a member turns on notifications, and nothing is transmitted on a
+fresh install that has not been configured.
 
 **1. Notion API (api.notion.com)**
 
@@ -157,6 +160,36 @@ the Setup tab. The broker is then never contacted.
 Service provided by Gather Grove (Golden Turtle Sound).
 Privacy policy: https://gathergrove.io/privacy/
 
+**3. Postmark (api.postmarkapp.com)**
+
+Postmark — used to send your site's email through your own Postmark account,
+only after you connect one under Gather Grove &rarr; Settings &rarr; Email
+delivery. When connected, your server sends Postmark your key, your sending
+domain (to register it and check its DNS records), and each email it is asked
+to send: sender, recipients, subject, body and any attachments. If you also
+switch on "Send all your site's email through Postmark", every email your site
+sends goes this way. Postmark then posts delivery, bounce, open, click,
+spam-complaint and unsubscribe reports back to a secret address on your site.
+Nothing is sent unless you connect an account.
+
+Terms of service: https://postmarkapp.com/terms-of-service
+Privacy policy: https://postmarkapp.com/privacy-policy
+
+**4. Web push services (Google, Mozilla, Apple, Microsoft)**
+
+Web push services — when a member turns on phone notifications, their browser
+registers with its own push service, and your site sends each notification to
+that service for delivery. The notification carries a short title and a link.
+The push service receives it with the member's browser subscription address,
+and with your site's admin email address, which the web push standard requires
+as a contact for the sending site. Nothing is sent unless a member turns
+notifications on.
+
+Google privacy policy: https://policies.google.com/privacy
+Mozilla privacy policy: https://www.mozilla.org/privacy/
+Apple privacy policy: https://www.apple.com/legal/privacy/
+Microsoft privacy statement: https://privacy.microsoft.com/privacystatement
+
 **Bundled third-party library**
 
 This plugin bundles Action Scheduler (https://actionscheduler.org/), a
@@ -177,6 +210,16 @@ uninstalling this plugin deliberately leaves them in place.
 6. Activity — the recent sync log with created, updated and failed badges and direct "View in Notion" links.
 
 == Changelog ==
+
+= 0.52.2 =
+* Fixed: Gather Grove Booking now keeps one row per client in Notion (matched on Email) without needing the Deduplication setting, which is off by default. That setting still decides whether form entries merge. Duplicate rows already in your database are not combined; merge them by hand. Guide: https://gathergrove.io/docs/notion-sync/client-list-in-notion/
+* Fixed: Gather Grove Pulse rows are titled with the member's name, and their Form Name now says "Gather Grove Pulse" instead of a member's name.
+* Fixed: Contact Form 7 entries are no longer lost when the form's email fails. The entry reaches Notion, and the Activity tab shows "mail failed".
+* Fixed: WooCommerce order status changes (completed, refunded, cancelled) now update the order's row in Notion instead of never arriving.
+* Fixed: a manually pasted token can now be removed with Disconnect.
+* Fixed: databases chosen on the Sources tab are now included in the connection test, the column list and the per-database renames.
+* Fixed: the Forms tab shows the right Active / Not synced status for forms from every plugin, not only Elementor.
+* Help text now uses the same button and card names as the screen.
 
 = 0.52.1 =
 * Updated the shared Gather Grove core to 0.70.0, so the whole suite runs the same version.
@@ -228,6 +271,9 @@ uninstalling this plugin deliberately leaves them in place.
 Earlier releases: the complete version history is in CHANGELOG.md within the plugin.
 
 == Upgrade Notice ==
+
+= 0.52.2 =
+Booking now keeps one Notion row per client without the Deduplication setting, WooCommerce status changes and Contact Form 7 entries with a failed email now sync. Existing duplicate rows are not merged.
 
 = 0.52.1 =
 Requires WordPress 6.9 or later. Updates the shared Gather Grove core so the whole suite runs the same version.

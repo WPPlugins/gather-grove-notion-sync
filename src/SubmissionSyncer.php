@@ -61,23 +61,56 @@ final class SubmissionSyncer
     }
 
     /**
+     * Remember a page this request created, under the key it was matched on,
+     * so a second write for the same person in the same request finds it
+     * without asking Notion (whose query index lags a fresh create).
+     *
+     * ⚠ Keyed by the EFFECTIVE match column, not the site-wide dedup setting.
+     * This used to return early whenever site dedup was off, so a caller that
+     * names its own match column (an upsert, a Booking client, a WooCommerce
+     * order) got no protection at all: a WooCommerce checkout and the status
+     * change that follows it in the same request made two rows.
+     *
      * @param array<string,string> $rawByName
      */
-    private function rememberCreated(string $databaseId, array $rawByName, string $pageId): void
+    private function rememberCreated(string $databaseId, string $key, array $rawByName, string $pageId): void
     {
-        if (!(bool) get_option(Plugin::OPTION_DEDUP_ENABLED, false)) {
-            return;
-        }
-        $key = trim((string) get_option(Plugin::OPTION_DEDUP_KEY, Plugin::DEFAULT_DEDUP_KEY));
         if ($key === '') {
             return;
         }
-        $key   = $this->columnRenamer->applyToName($key, $databaseId);
         $value = (string) ($rawByName[$key] ?? '');
         if ($value === '') {
             return;
         }
-        $this->recentlyCreated[$databaseId][$value] = $pageId;
+        $this->recentlyCreated[$databaseId][$key . "\0" . $value] = $pageId;
+    }
+
+    /**
+     * The column a write matches an existing row on, rename map applied, or ''
+     * when it should not match at all.
+     *
+     * A caller-named key wins over the site-wide switch: that switch is about
+     * whether two form submissions merge, and has no say over a caller that
+     * identifies its own row.
+     */
+    private function effectiveDedupKey(string $databaseId, string $dedupKey): string
+    {
+        if ($dedupKey !== '') {
+            $key = $dedupKey;
+        } else {
+            if (!(bool) get_option(Plugin::OPTION_DEDUP_ENABLED, false)) {
+                return '';
+            }
+            $key = trim((string) get_option(Plugin::OPTION_DEDUP_KEY, Plugin::DEFAULT_DEDUP_KEY));
+        }
+
+        if ($key === '') {
+            return '';
+        }
+
+        // Apply rename map so users who renamed e.g. Email → Contact Email don't have to
+        // also remember to update the dedup key field manually.
+        return $this->columnRenamer->applyToName($key, $databaseId);
     }
 
     /**
@@ -121,6 +154,12 @@ final class SubmissionSyncer
         // Api::upsert_row().
         $dedupKey = isset($payload['dedupKey']) ? trim((string) $payload['dedupKey']) : '';
 
+        // A caller that knows which of ITS fields identifies the row names the
+        // field, not the column: the column's name depends on this site's
+        // shared-fields list and form prefix (`Email` or `Gather Grove Booking:
+        // Email`), which the caller cannot know. Resolved in the mapping loop.
+        $matchField = isset($payload['matchField']) ? trim((string) $payload['matchField']) : '';
+
         // An upsert is a PROJECTION of current state, not an event that
         // happened. Two things follow, and both are why it cannot just be a
         // submission with a flag on top:
@@ -153,6 +192,10 @@ final class SubmissionSyncer
             $mapped = PropertyMapper::map($field, $formName, $sharedFields, $override);
             if ($mapped === null) {
                 continue;
+            }
+
+            if ($dedupKey === '' && $matchField !== '' && $fieldId === $matchField) {
+                $dedupKey = $mapped['name'];
             }
 
             $name      = $this->columnRenamer->applyToName($mapped['name'], $databaseId);
@@ -188,13 +231,19 @@ final class SubmissionSyncer
         // the update path may need it: a row whose title still carries the epoch
         // stamp gets restamped (see applyUpdate). applyUpdate drops it again in
         // the ordinary case, which is what preserves "first contact".
+        //
+        // An upsert's caller names its row (a member's name); that is the title,
+        // and the form name stays the stable source label it is everywhere else.
+        $upsertTitle = $isUpsert ? trim((string) ($payload['title'] ?? '')) : '';
         if ($titleProperty !== null) {
+            $title = $upsertTitle !== '' ? $upsertTitle : $this->buildTitle($formName, $submittedAt);
             $values[$titleProperty] = [
-                'title' => [['type' => 'text', 'text' => ['content' => $this->buildTitle($formName, $submittedAt)]]],
+                'title' => [['type' => 'text', 'text' => ['content' => $title]]],
             ];
         }
 
-        $dedup = $this->tryDedup($databaseId, $values, $rawByName, $schemaAfter, $logBlocks, $formName, $dedupKey);
+        $matchKey = $this->effectiveDedupKey($databaseId, $dedupKey);
+        $dedup    = $this->tryDedup($databaseId, $values, $rawByName, $schemaAfter, $logBlocks, $formName, $matchKey);
         if ($dedup['action'] === 'updated') {
             $result = 'updated';
             $pageId = $dedup['pageId'];
@@ -213,7 +262,7 @@ final class SubmissionSyncer
                 } else {
                     $result = 'created';
                     $pageId = $createdId;
-                    $this->rememberCreated($databaseId, $rawByName, $pageId);
+                    $this->rememberCreated($databaseId, $matchKey, $rawByName, $pageId);
                     if ($logBlocks !== [] && !$this->client->appendBlocks($pageId, $logBlocks)) {
                         $this->recordBodyFailure($formId, $formName, $pageId, $payload);
                     }
@@ -603,35 +652,15 @@ final class SubmissionSyncer
         ?array $schema,
         array $logBlocks,
         string $formName,
-        string $dedupKey = ''
+        string $key = ''
     ): array {
         $noMatch = ['action' => 'no_match', 'pageId' => null];
 
-        if ($schema === null) {
+        // $key is already resolved by effectiveDedupKey(): '' means this write
+        // does not match (site dedup off and the caller named no column).
+        if ($schema === null || $key === '') {
             return $noMatch;
         }
-
-        // 🔑 A caller-supplied key means "this write IS an upsert" and turns on
-        // matching regardless of the site-wide dedup switch. That switch is
-        // about form submissions — whether two people filling in the same form
-        // should merge — and it has no authority over a caller that is
-        // explicitly upserting a known row by a named column.
-        if ($dedupKey !== '') {
-            $key = $dedupKey;
-        } else {
-            if (!(bool) get_option(Plugin::OPTION_DEDUP_ENABLED, false)) {
-                return $noMatch;
-            }
-
-            $key = trim((string) get_option(Plugin::OPTION_DEDUP_KEY, Plugin::DEFAULT_DEDUP_KEY));
-        }
-
-        if ($key === '') {
-            return $noMatch;
-        }
-        // Apply rename map so users who renamed e.g. Email → Contact Email don't have to
-        // also remember to update the dedup key field manually.
-        $key        = $this->columnRenamer->applyToName($key, $databaseId);
         $columnType = $schema['properties'][$key] ?? null;
         if ($columnType === null) {
             return $noMatch;
@@ -647,7 +676,7 @@ final class SubmissionSyncer
 
         // Check the in-process recently-created cache before round-tripping to Notion.
         // Defends against eventual-consistency duplicates within a single backfill chunk.
-        $matchedPageId = $this->recentlyCreated[$databaseId][$value] ?? null;
+        $matchedPageId = $this->recentlyCreated[$databaseId][$key . "\0" . $value] ?? null;
         if ($matchedPageId === null) {
             $matches = $this->client->queryDatabase($databaseId, $filter);
 

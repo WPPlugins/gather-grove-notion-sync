@@ -117,6 +117,32 @@ final class DatabaseRouter
     }
 
     /**
+     * Every database something on this site actually writes to: the default,
+     * each per-form override, AND each database chosen for a source on the
+     * Sources tab. What the connection test, "Current columns in Notion" and
+     * "Per-database overrides" should cover.
+     *
+     * ⚠ Not allDatabaseIds(). That one leaves the source routes out, and the
+     * screens above used it, so a studio that sent Booking to its own Clients
+     * database could never test that database, see its columns, or give it
+     * its own renames. allDatabaseIds() stays as it is for the Elementor
+     * backfill, which can only ever reach the default and the form overrides.
+     *
+     * @return list<string>
+     */
+    public function databasesInUse(): array
+    {
+        $out = $this->allDatabaseIds();
+        foreach ($this->sourceOverrides() as $dbId) {
+            $clean = self::sanitizeId($dbId);
+            if ($clean !== '' && !in_array($clean, $out, true)) {
+                $out[] = $clean;
+            }
+        }
+        return $out;
+    }
+
+    /**
      * Cleans a Notion database ID. Handles the common paste-from-URL mistakes:
      * full URLs, trailing query params (`?v=...`), workspace prefixes, missing
      * dashes. Returns canonical UUID format (8-4-4-4-12 hex with dashes) when
