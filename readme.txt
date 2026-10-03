@@ -4,7 +4,7 @@ Tags: notion, forms, woocommerce, elementor, sync
 Requires at least: 6.9
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 0.52.2
+Stable tag: 0.52.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -210,6 +210,10 @@ uninstalling this plugin deliberately leaves them in place.
 6. Activity — the recent sync log with created, updated and failed badges and direct "View in Notion" links.
 
 == Changelog ==
+
+= 0.52.3 =
+* The WordPress Dashboard widget's styles now apply only inside the widget, and the app install prompt, push notification button and offline page now load their scripts and styles the standard WordPress way.
+* Fixed: re-saving your Postmark key for the same server no longer switches site email off.
 
 = 0.52.2 =
 * Fixed: Gather Grove Booking now keeps one row per client in Notion (matched on Email) without needing the Deduplication setting, which is off by default. That setting still decides whether form entries merge. Duplicate rows already in your database are not combined; merge them by hand. Guide: https://gathergrove.io/docs/notion-sync/client-list-in-notion/
