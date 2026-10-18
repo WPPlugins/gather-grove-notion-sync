@@ -45,6 +45,9 @@ final class PulseIntegration extends AbstractIntegration
     /** The event Pulse emits. Settled in core 2026-09-03. */
     private const HOOK = 'gather_grove/pulse/member_summary_changed';
 
+    /** The form id member rows are upserted under; EmailChangeSync routes by it too. */
+    public const FORM_ID = 'pulse-members';
+
     public function id(): string
     {
         return 'pulse';
@@ -111,7 +114,7 @@ final class PulseIntegration extends AbstractIntegration
 
         Api::upsert_row([
             'source'  => $this->id(),
-            'formId'  => 'pulse-members',
+            'formId'  => self::FORM_ID,
             // The stable source label. The member's name is the row's title,
             // never its form name — see Api::upsert_row().
             'formName' => $this->label(),

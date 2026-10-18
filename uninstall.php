@@ -147,7 +147,7 @@ function gather_grove_notion_sync_uninstall_site() {
 	 * prunes them on its own schedule.
 	 */
 	if ( function_exists( 'as_unschedule_all_actions' ) ) {
-		foreach ( array( 'gather_grove_notion_sync_retry', 'gather_grove_notion_sync_refresh_pages' ) as $hook ) {
+		foreach ( array( 'gather_grove_notion_sync_retry', 'gather_grove_notion_sync_refresh_pages', 'gather_grove_notion_sync_email_changed' ) as $hook ) {
 			as_unschedule_all_actions( $hook );
 			as_unschedule_all_actions( gather_grove_notion_sync_uninstall_pre_052_name( $hook ) );
 		}

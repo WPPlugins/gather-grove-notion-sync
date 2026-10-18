@@ -32,6 +32,14 @@ if (!defined('ABSPATH')) {
  */
 final class BookingIntegration extends AbstractIntegration
 {
+    /**
+     * The form id and name every Booking row is written under. Public because
+     * EmailChangeSync resolves the same database and Email column to find a
+     * member's row again after their email changes.
+     */
+    public const FORM_ID   = 'booking';
+    public const FORM_NAME = 'Gather Grove Booking';
+
     /** Activity kinds this adapter mirrors → human "Activity" label. */
     private const KIND_LABELS = [
         'session.booked'    => 'Booked',
@@ -42,12 +50,12 @@ final class BookingIntegration extends AbstractIntegration
 
     public function id(): string
     {
-        return 'booking';
+        return self::FORM_ID;
     }
 
     public function label(): string
     {
-        return 'Gather Grove Booking';
+        return self::FORM_NAME;
     }
 
     public function isAvailable(): bool
@@ -99,7 +107,7 @@ final class BookingIntegration extends AbstractIntegration
         $fields[] = $this->field('activity', 'Activity', 'select', 'Booked');
         $this->appendSessionFields($fields, (int) $sessionId, (int) $bookingId);
 
-        $this->push('booking', 'Gather Grove Booking', $fields, null, 'email');
+        $this->push(self::FORM_ID, self::FORM_NAME, $fields, null, 'email');
     }
 
     /** @param mixed $activity the gather_grove/activity payload */
@@ -144,7 +152,7 @@ final class BookingIntegration extends AbstractIntegration
 
         $occurredAt  = (string) ($activity['occurred_at'] ?? '');
         $submittedAt = $occurredAt !== '' ? (strtotime($occurredAt) ?: time()) : time();
-        $this->push('booking', 'Gather Grove Booking', $fields, $submittedAt, 'email');
+        $this->push(self::FORM_ID, self::FORM_NAME, $fields, $submittedAt, 'email');
     }
 
     /** @param list<array<string,mixed>> $fields */

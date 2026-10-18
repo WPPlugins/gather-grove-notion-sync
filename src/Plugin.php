@@ -382,6 +382,10 @@ final class Plugin
         $integrations->boot();
         (new Integrations\WebhookEndpoint())->register();
 
+        // Core's member/email_changed event → move the member's Notion row to
+        // the new address instead of letting the next sync make a second one.
+        (new EmailChangeSync($tokenStore, $client, $schemaManager, $databaseRouter, $columnRenamer, $logger))->register();
+
         // Retry failed Notion writes via the core async layer (ADR 0001 §Async,
         // longevity gap #3). JobRunner re-runs this handler with exponential
         // backoff (1m → 5m → 30m → 2h → 12h) up to 5 attempts, scheduling each

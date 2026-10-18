@@ -4,7 +4,7 @@ Tags: notion, forms, woocommerce, elementor, sync
 Requires at least: 6.9
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 0.52.3
+Stable tag: 0.53.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -211,6 +211,9 @@ uninstalling this plugin deliberately leaves them in place.
 
 == Changelog ==
 
+= 0.53.0 =
+* New: when a member's email changes in Gather Grove (wp-admin, Front Desk or Pulse), their Notion row's Email changes with it, so their next booking or Pulse update keeps the same row instead of starting a second one. Shown on the Activity tab as "email changed". If another row already has the new address, both rows are left alone and the Activity tab shows "email conflict" so you can merge them. Guide: https://gathergrove.io/docs/notion-sync/client-list-in-notion/
+
 = 0.52.3 =
 * The WordPress Dashboard widget's styles now apply only inside the widget, and the app install prompt, push notification button and offline page now load their scripts and styles the standard WordPress way.
 * Fixed: re-saving your Postmark key for the same server no longer switches site email off.
@@ -275,6 +278,9 @@ uninstalling this plugin deliberately leaves them in place.
 Earlier releases: the complete version history is in CHANGELOG.md within the plugin.
 
 == Upgrade Notice ==
+
+= 0.53.0 =
+A member's Notion row now follows their email change instead of a second row being created.
 
 = 0.52.2 =
 Booking now keeps one Notion row per client without the Deduplication setting, WooCommerce status changes and Contact Form 7 entries with a failed email now sync. Existing duplicate rows are not merged.

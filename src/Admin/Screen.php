@@ -134,6 +134,8 @@ abstract class Screen
             'body_skipped'      => __('body skipped', 'gather-grove-notion-sync'),
             'date_repaired'     => __('date repaired', 'gather-grove-notion-sync'),
             'mail_failed'       => __('mail failed', 'gather-grove-notion-sync'),
+            'email_changed'     => __('email changed', 'gather-grove-notion-sync'),
+            'email_conflict'    => __('email conflict', 'gather-grove-notion-sync'),
         ];
 
         return $labels[$action] ?? str_replace('_', ' ', $action);

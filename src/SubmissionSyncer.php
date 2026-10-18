@@ -669,7 +669,7 @@ final class SubmissionSyncer
         if ($value === '') {
             return $noMatch;
         }
-        $filter = $this->buildDedupFilter($key, $columnType, $value);
+        $filter = self::buildDedupFilter($key, $columnType, $value);
         if ($filter === null) {
             return $noMatch;
         }
@@ -887,9 +887,15 @@ final class SubmissionSyncer
     }
 
     /**
+     * The Notion query filter that finds rows whose `$name` column equals
+     * `$value`, or null for a column type that cannot be matched on.
+     *
+     * Public so the email-change sync (EmailChangeSync) finds a member's row
+     * by exactly the rule that matched it here, and the two cannot drift.
+     *
      * @return array<string,mixed>|null
      */
-    private function buildDedupFilter(string $name, string $type, string $value): ?array
+    public static function buildDedupFilter(string $name, string $type, string $value): ?array
     {
         return match ($type) {
             'email'        => ['property' => $name, 'email'        => ['equals' => $value]],
