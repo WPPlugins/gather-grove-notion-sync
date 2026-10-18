@@ -4,7 +4,7 @@ Tags: notion, forms, woocommerce, elementor, sync
 Requires at least: 6.9
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 0.53.0
+Stable tag: 0.53.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -210,6 +210,9 @@ uninstalling this plugin deliberately leaves them in place.
 6. Activity — the recent sync log with created, updated and failed badges and direct "View in Notion" links.
 
 == Changelog ==
+
+= 0.53.1 =
+* Updated: the shared Gather Grove core to 0.81.0. On a copy of your site — a staging or local copy, or the site moved to a new address — Gather Grove's scheduled jobs (emails, syncs, renewals) wait until you confirm in wp-admin that it is the live site, so a copy never does the live site's work twice. If the site's security keys change, a notice lists what to reconnect.
 
 = 0.53.0 =
 * New: when a member's email changes in Gather Grove (wp-admin, Front Desk or Pulse), their Notion row's Email changes with it, so their next booking or Pulse update keeps the same row instead of starting a second one. Shown on the Activity tab as "email changed". If another row already has the new address, both rows are left alone and the Activity tab shows "email conflict" so you can merge them. Guide: https://gathergrove.io/docs/notion-sync/client-list-in-notion/
