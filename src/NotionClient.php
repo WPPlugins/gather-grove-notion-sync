@@ -317,6 +317,28 @@ final class NotionClient
     }
 
     /**
+     * Archive a page (Notion's API cannot hard-delete one; the studio empties
+     * its trash). Used by the personal-data eraser.
+     *
+     * @since 0.55.0
+     */
+    public function archivePage(string $pageId): bool
+    {
+        $this->clearLastError();
+        $token = $this->requireToken();
+        if ($token === null || $pageId === '') {
+            return false;
+        }
+        $response = $this->request(
+            'PATCH',
+            self::ENDPOINT_PAGES . '/' . rawurlencode($pageId),
+            $token,
+            ['archived' => true]
+        );
+        return $this->checkResponse($response, 'archive page');
+    }
+
+    /**
      * Search the workspace for pages the integration has access to.
      * Empty query returns the most recently edited pages.
      *

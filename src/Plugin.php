@@ -388,7 +388,13 @@ final class Plugin
 
         // Core's member/email_changed event → move the member's Notion row to
         // the new address instead of letting the next sync make a second one.
-        (new EmailChangeSync($tokenStore, $client, $schemaManager, $databaseRouter, $columnRenamer, $logger))->register();
+        $emailChangeSync = new EmailChangeSync($tokenStore, $client, $schemaManager, $databaseRouter, $columnRenamer, $logger);
+        $emailChangeSync->register();
+
+        // Core's privacy runner (gather_grove/member/export|erase|erased):
+        // export and erase the person's local rows, archive their Notion
+        // rows. Its own WordPress exporter/eraser only while core's is absent.
+        (new MemberPrivacy($tokenStore, $client, $schemaManager, $databaseRouter, $columnRenamer, $emailChangeSync, $logger))->register();
 
         // Retry failed Notion writes via the core async layer (ADR 0001 §Async,
         // longevity gap #3). JobRunner re-runs this handler with exponential

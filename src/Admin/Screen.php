@@ -136,6 +136,7 @@ abstract class Screen
             'mail_failed'       => __('mail failed', 'gather-grove-notion-sync'),
             'email_changed'     => __('email changed', 'gather-grove-notion-sync'),
             'email_conflict'    => __('email conflict', 'gather-grove-notion-sync'),
+            'privacy_erased'    => __('personal data erased', 'gather-grove-notion-sync'),
         ];
 
         return $labels[$action] ?? str_replace('_', ' ', $action);

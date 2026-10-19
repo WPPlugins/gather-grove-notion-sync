@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gather-grove-notion-sync\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/gather-grove-notion-sync\n"
-"POT-Creation-Date: 2026-10-19T00:20:19+00:00\n"
+"POT-Creation-Date: 2026-10-19T02:57:01+00:00\n"
 "PO-Revision-Date: 2026-10-18 12:00+0000\n"
 "Last-Translator: Gather Grove <hello@gathergrove.io>\n"
 "Language-Team: Italian <hello@gathergrove.io>\n"
@@ -104,6 +104,10 @@ msgstr "email cambiata"
 msgid "email conflict"
 msgstr "conflitto email"
 
+#: src/Admin/Screen.php:139
+msgid "personal data erased"
+msgstr "dati personali cancellati"
+
 #: src/Admin/Screens/ActivityScreen.php:67
 msgid "Created (UTC)"
 msgstr "Creato (UTC)"
@@ -184,7 +188,8 @@ msgid "When"
 msgstr "Quando"
 
 #: src/Admin/Screens/ActivityScreen.php:154
-#: src/Admin/Screens/ToolsScreen.php:516
+#: src/Admin/Screens/ToolsScreen.php:516 src/MemberPrivacy.php:259
+#: src/MemberPrivacy.php:272 src/MemberPrivacy.php:288
 msgid "Form"
 msgstr "Modulo"
 
@@ -192,7 +197,8 @@ msgstr "Modulo"
 msgid "Result"
 msgstr "Esito"
 
-#: src/Admin/Screens/ActivityScreen.php:156
+#: src/Admin/Screens/ActivityScreen.php:156 src/MemberPrivacy.php:261
+#: src/MemberPrivacy.php:290
 msgid "Details"
 msgstr "Dettagli"
 
@@ -740,6 +746,92 @@ msgstr[1] "%s sincronizzati"
 msgid "%1$s · last %2$s ago"
 msgstr "%1$s · ultimo %2$s fa"
 
+#: src/MemberPrivacy.php:173 src/MemberPrivacy.php:189
+msgid "Sync for Notion"
+msgstr "Sync for Notion"
+
+#: src/MemberPrivacy.php:254
+msgid "Sync for Notion activity"
+msgstr "Attività di Sync for Notion"
+
+#: src/MemberPrivacy.php:257 src/MemberPrivacy.php:287 src/Plugin.php:178
+msgid "Date"
+msgstr "Data"
+
+#: src/MemberPrivacy.php:258
+msgid "What happened"
+msgstr "Cosa è successo"
+
+#: src/MemberPrivacy.php:260
+msgid "Notion page"
+msgstr "Pagina Notion"
+
+#: src/MemberPrivacy.php:269
+msgid "Waiting to be sent to Notion"
+msgstr "In attesa di invio a Notion"
+
+#: src/MemberPrivacy.php:273
+msgid "Due"
+msgstr "Previsto per"
+
+#: src/MemberPrivacy.php:274 src/MemberPrivacy.php:289
+msgid "Fields"
+msgstr "Campi"
+
+#: src/MemberPrivacy.php:284
+msgid "Not sent to Notion"
+msgstr "Non inviato a Notion"
+
+#: src/MemberPrivacy.php:298
+msgid "Copies in Notion"
+msgstr "Copie in Notion"
+
+#: src/MemberPrivacy.php:301
+msgid "Where"
+msgstr "Dove"
+
+#: src/MemberPrivacy.php:302
+msgid "This site sends form entries, bookings and member details to the studio's own Notion workspace. Those rows are kept there, not on this site; ask the studio for a copy of them."
+msgstr "Questo sito invia le risposte ai moduli, le prenotazioni e i dati dei membri allo spazio di lavoro Notion dello studio. Quelle righe sono conservate lì, non su questo sito; chiedi allo studio una copia."
+
+#. translators: %d: number of Notion rows
+#: src/MemberPrivacy.php:398
+#, php-format
+msgid "Archived %d Notion row for a personal-data erasure request."
+msgid_plural "Archived %d Notion rows for a personal-data erasure request."
+msgstr[0] "Archiviata %d riga Notion per una richiesta di cancellazione dei dati personali."
+msgstr[1] "Archiviate %d righe Notion per una richiesta di cancellazione dei dati personali."
+
+#. translators: %d: number of Notion rows
+#: src/MemberPrivacy.php:410
+#, php-format
+msgid "Sync for Notion archived %d row in your Notion workspace. Empty Notion's trash to remove it for good."
+msgid_plural "Sync for Notion archived %d rows in your Notion workspace. Empty Notion's trash to remove them for good."
+msgstr[0] "Sync for Notion ha archiviato %d riga nel tuo spazio di lavoro Notion. Svuota il cestino di Notion per eliminarla definitivamente."
+msgstr[1] "Sync for Notion ha archiviato %d righe nel tuo spazio di lavoro Notion. Svuota il cestino di Notion per eliminarle definitivamente."
+
+#. translators: %s: the Notion error
+#: src/MemberPrivacy.php:426
+#, php-format
+msgid "Couldn't archive the Notion rows for a personal-data erasure request: %s Search Notion for the address on that request (Tools → Erase Personal Data) and archive the rows by hand."
+msgstr "Impossibile archiviare le righe Notion per una richiesta di cancellazione dei dati personali: %s Cerca in Notion l'indirizzo indicato nella richiesta (Strumenti → Cancella i dati personali) e archivia le righe a mano."
+
+#. translators: 1: the Notion error, 2: email address(es)
+#: src/MemberPrivacy.php:434
+#, php-format
+msgid "Couldn't remove from Notion: %1$s; search Notion for %2$s and archive those rows by hand."
+msgstr "Impossibile rimuovere da Notion: %1$s; cerca %2$s in Notion e archivia quelle righe a mano."
+
+#. translators: %s: email address(es)
+#: src/MemberPrivacy.php:537
+#, php-format
+msgid "Rows in your Notion workspace can't be found automatically; search Notion for %s."
+msgstr "Le righe nel tuo spazio di lavoro Notion non possono essere trovate automaticamente; cerca %s in Notion."
+
+#: src/MemberPrivacy.php:546
+msgid "Sync for Notion archives this person's rows in your Notion workspace (matched by email) when the erase finishes. Any it can't reach are listed under Sync for Notion → Activity."
+msgstr "Al termine della cancellazione, Sync for Notion archivia le righe di questa persona nel tuo spazio di lavoro Notion (trovate tramite email). Quelle che non riesce a raggiungere sono elencate in Sync for Notion → Attività."
+
 #: src/OAuthConnect.php:174
 msgid "your workspace"
 msgstr "il tuo spazio di lavoro"
@@ -763,10 +855,6 @@ msgstr "Email"
 #: src/Plugin.php:177
 msgid "Phone"
 msgstr "Telefono"
-
-#: src/Plugin.php:178
-msgid "Date"
-msgstr "Data"
 
 #: src/Plugin.php:179
 msgid "Select (single)"

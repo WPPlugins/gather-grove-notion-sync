@@ -4,7 +4,7 @@ Tags: notion, forms, woocommerce, elementor, sync
 Requires at least: 6.9
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 0.54.0
+Stable tag: 0.55.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -210,6 +210,11 @@ uninstalling this plugin deliberately leaves them in place.
 6. Activity — the recent sync log with created, updated and failed badges and direct "View in Notion" links.
 
 == Changelog ==
+
+= 0.55.0 =
+* Changed: includes Gather Grove core 0.88.0. Every marketing email carries your studio's postal address (set it under Settings → Email delivery → Marketing email details), email always goes out from your verified sending address, and Tools → Export / Erase Personal Data now covers all of Gather Grove.
+* New: Tools → Export Personal Data and Erase Personal Data now cover Sync for Notion. An export lists what the plugin keeps about the person on your site (activity-log entries, writes waiting to be retried or parked) and notes that their rows live in your Notion workspace. An erase deletes those, cancels any write still waiting so it can't put the row back, and archives the person's rows in your Notion databases (matched by the email address in the request; older addresses are only matched on your site, since one may have been a typo). If Notion can't be reached, the request tells you to search Notion for the address and archive the rows by hand.
+* Guide: https://gathergrove.io/docs/notion-sync/privacy-and-data/
 
 = 0.54.0 =
 * Changed: includes Gather Grove core 0.86.0. After a site moves to a new address, a "This site moved" checklist shows what was updated and what still needs you, and email delivery reports follow the site. Someone who unsubscribed now confirms by email before they get news and offers again.
