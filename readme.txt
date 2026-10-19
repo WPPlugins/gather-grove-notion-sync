@@ -4,7 +4,7 @@ Tags: notion, forms, woocommerce, elementor, sync
 Requires at least: 6.9
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 0.55.0
+Stable tag: 0.55.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -210,6 +210,9 @@ uninstalling this plugin deliberately leaves them in place.
 6. Activity — the recent sync log with created, updated and failed badges and direct "View in Notion" links.
 
 == Changelog ==
+
+= 0.55.1 =
+* Fixed: updating to 0.54.0 or 0.55.0 could stop a site that also runs other Gather Grove plugins with a "critical error" on every page. Includes Gather Grove core 0.89.0, which prevents it. If you deactivated Sync for Notion because of this, you can turn it back on after updating.
 
 = 0.55.0 =
 * Changed: includes Gather Grove core 0.88.0. Every marketing email carries your studio's postal address (set it under Settings → Email delivery → Marketing email details), email always goes out from your verified sending address, and Tools → Export / Erase Personal Data now covers all of Gather Grove.
