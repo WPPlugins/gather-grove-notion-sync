@@ -648,7 +648,7 @@ final class Settings extends Admin\Screen
         if ((string) get_option(Plugin::OPTION_ONBOARDING_DISMISSED, '') === '1') {
             return;
         }
-        $connected = $this->tokenStore->isSet();
+        $connected = $this->tokenStore->isSet() && !$this->tokenStore->isUnreadable();
         $hasDb     = $this->databaseRouter->defaultDatabaseId() !== '';
         if ($connected && $hasDb) {
             return; // fully set up — checklist has done its job
@@ -679,7 +679,10 @@ final class Settings extends Admin\Screen
 
     public function render(): void
     {
-        $hasToken     = $this->tokenStore->isSet();
+        // A token that no longer decrypts (the wp-config.php keys changed) is
+        // not a usable token: everything that needs one treats it as missing.
+        $unreadable   = $this->tokenStore->isUnreadable();
+        $hasToken     = $this->tokenStore->isSet() && !$unreadable;
         // ⚠ Raw on purpose — the one place the sanitize-on-read guardrail is
         // deliberately skipped. This field must echo exactly what is STORED, so
         // that a bad paste is visible to the person who pasted it rather than
@@ -721,7 +724,9 @@ final class Settings extends Admin\Screen
                             <td>
                                 <input type="password" id="notion-token" name="<?php echo esc_attr(Plugin::OPTION_TOKEN); ?>" value="" placeholder="<?php echo esc_attr($hasToken ? __('Token is saved — enter a new value to replace it', 'gather-grove-notion-sync') : __('paste your Notion integration token (starts with secret_ or ntn_)', 'gather-grove-notion-sync')); ?>" class="regular-text" autocomplete="new-password" />
                                 <p class="description">
-                                    <?php if ($hasToken) : ?>
+                                    <?php if ($unreadable) : ?>
+                                        <?php $this->help(__('⚠ A token is saved, but this site can no longer read it: the security keys in <code>wp-config.php</code> changed. Paste the token again, or connect above.', 'gather-grove-notion-sync')); ?>
+                                    <?php elseif ($hasToken) : ?>
                                         <?php if ($this->tokenStore->isPlaintext()) : ?>
                                             <?php $this->help(__('⚠ A token is saved, but it could not be encrypted on this server and is stored as readable text. Anyone who can read your database can read it. Ask your host whether OpenSSL supports AES-256-GCM, then save the token again. Leave blank to keep it, enter a new value to replace it, or use <strong>Disconnect</strong> above to remove it.', 'gather-grove-notion-sync')); ?>
                                         <?php else : ?>
@@ -943,6 +948,12 @@ Submitted At -> Received', 'gather-grove-notion-sync'); ?>"><?php echo esc_texta
                     <span class="description" style="margin-left:8px;"><?php echo esc_html__('Removes the stored token. Your database choice and field mappings are kept.', 'gather-grove-notion-sync'); ?></span>
                 </form>
             <?php else : ?>
+                <?php if ($this->tokenStore->isUnreadable()) : ?>
+                    <p class="gg-card__help" style="margin-bottom:12px;">
+                        <?php Ui::badge(__('Needs reconnecting', 'gather-grove-notion-sync'), 'warning'); ?>
+                        <?php $this->help(__('A Notion connection is saved, but this site can no longer read it, because the security keys in <code>wp-config.php</code> changed (this happens when a site moves to a new host). Nothing is reaching Notion. Connect again below, or copy the old keys back into <code>wp-config.php</code>.', 'gather-grove-notion-sync')); ?>
+                    </p>
+                <?php endif; ?>
                 <p class="gg-card__help" style="margin-bottom:12px;"><?php echo esc_html__('One click connects this site to your Notion workspace — no token copying, no manual database IDs. Notion\'s consent screen lets you choose exactly which pages and databases to grant access to.', 'gather-grove-notion-sync'); ?></p>
                 <form method="post" action="<?php echo esc_url($postUrl); ?>">
                     <?php wp_nonce_field(OAuthConnect::ACTION_START); ?>
@@ -952,7 +963,7 @@ Submitted At -> Received', 'gather-grove-notion-sync'); ?>"><?php echo esc_texta
                         <span class="description" style="margin-left:8px;"><?php echo esc_html__('A manual token is currently saved — connecting via OAuth will replace it.', 'gather-grove-notion-sync'); ?></span>
                     <?php endif; ?>
                 </form>
-                <?php if ($hasToken) : ?>
+                <?php if ($this->tokenStore->isSet()) : ?>
                     <?php
                     // A pasted token used to have no way out: a blank field keeps
                     // it, and Disconnect was only offered to one-click

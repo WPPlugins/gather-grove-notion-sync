@@ -4,7 +4,7 @@ Tags: notion, forms, woocommerce, elementor, sync
 Requires at least: 6.9
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 0.53.2
+Stable tag: 0.54.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -210,6 +210,12 @@ uninstalling this plugin deliberately leaves them in place.
 6. Activity — the recent sync log with created, updated and failed badges and direct "View in Notion" links.
 
 == Changelog ==
+
+= 0.54.0 =
+* Changed: includes Gather Grove core 0.86.0. After a site moves to a new address, a "This site moved" checklist shows what was updated and what still needs you, and email delivery reports follow the site. Someone who unsubscribed now confirms by email before they get news and offers again.
+* New: if your site's security keys change (this usually happens when a site moves to a new host), the Setup tab now says the Notion connection needs reconnecting instead of showing it as connected, and Gather Grove's "security keys changed" notice lists it. Copy the old keys back into wp-config.php, or connect again.
+* New: when you confirm your site's new address after a move, Gather Grove's move report reminds you to update anything that posts to the incoming webhook (Zapier, Make, a script) to the new address.
+* Guide: https://gathergrove.io/docs/notion-sync/troubleshooting/
 
 = 0.53.2 =
 * Updated: Gather Grove's shared screens — member bar, emails, media player — now follow your site language; Italian included.

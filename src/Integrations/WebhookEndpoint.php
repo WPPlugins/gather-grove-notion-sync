@@ -62,6 +62,18 @@ final class WebhookEndpoint
         ]);
     }
 
+    /** Whether the endpoint accepts anything: a secret is set (constant or option). */
+    public static function isEnabled(): bool
+    {
+        return self::secretConstant() !== null || (string) get_option(self::OPTION_SECRET, '') !== '';
+    }
+
+    /** The address callers post to, at the site's current address. */
+    public static function url(): string
+    {
+        return rest_url(self::REST_NAMESPACE . '/ingest');
+    }
+
     /** The value the option should hold for a given secret. */
     public static function hashForStorage(string $secret): string
     {

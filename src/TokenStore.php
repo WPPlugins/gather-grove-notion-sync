@@ -75,6 +75,38 @@ final class TokenStore
         return $this->getRaw() !== '';
     }
 
+    /**
+     * Whether a token is stored encrypted but no longer decrypts.
+     *
+     * The key comes from the site's wp-config.php keys ({@see keyConstants()}),
+     * so a host move that writes new ones leaves the option full and the token
+     * unusable: get() answers '' and every sync fails as "no token". Asked at
+     * read time rather than set from core's `gather_grove/site/keys_changed`,
+     * so it is also right when the keys come back, and on a site whose keys
+     * changed before core could notice.
+     */
+    public function isUnreadable(): bool
+    {
+        $raw = $this->getRaw();
+
+        return str_starts_with($raw, self::PREFIX) && $this->get() === '';
+    }
+
+    /**
+     * The wp-config.php constants the key is derived from, for core's
+     * "security keys changed" notice (`gather_grove/site/key_dependents`).
+     *
+     * AUTH_KEY alone when it is set to a real value; otherwise the key is
+     * wp_salt('auth'), which is AUTH_KEY + AUTH_SALT (each from wp-config.php or,
+     * when missing, from the database).
+     *
+     * @return list<string>
+     */
+    public static function keyConstants(): array
+    {
+        return self::authKeyMaterial() !== '' ? ['AUTH_KEY'] : ['AUTH_KEY', 'AUTH_SALT'];
+    }
+
     public function set(string $plaintext): void
     {
         if ($plaintext === '') {
@@ -166,13 +198,7 @@ final class TokenStore
      */
     private function key(): string
     {
-        $material = '';
-        if (defined('AUTH_KEY')) {
-            $candidate = (string) AUTH_KEY;
-            if ($candidate !== '' && $candidate !== 'put your unique phrase here') {
-                $material = $candidate;
-            }
-        }
+        $material = self::authKeyMaterial();
         if ($material === '' && function_exists('wp_salt')) {
             $material = (string) wp_salt('auth');
         }
@@ -180,5 +206,16 @@ final class TokenStore
             $material = 'notion-form-sync-fallback';
         }
         return hash('sha256', $material, true);
+    }
+
+    /** AUTH_KEY when wp-config.php sets it to a real value, else ''. */
+    private static function authKeyMaterial(): string
+    {
+        if (!defined('AUTH_KEY')) {
+            return '';
+        }
+        $candidate = (string) constant('AUTH_KEY');
+
+        return ($candidate !== '' && $candidate !== 'put your unique phrase here') ? $candidate : '';
     }
 }

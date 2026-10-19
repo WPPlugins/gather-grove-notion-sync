@@ -62,11 +62,13 @@ final class OAuthConnect
     /**
      * Whether the current connection was established via OAuth (i.e. we have stored
      * workspace metadata). A manual token alone does not count as "connected via OAuth".
+     * Neither does a token this site can no longer decrypt (its wp-config.php keys
+     * changed): the workspace label is still there, but nothing reaches Notion.
      */
     public function isConnected(): bool
     {
         $ws = $this->workspace();
-        return $this->tokenStore->isSet() && $ws !== null && ($ws['name'] ?? '') !== '';
+        return $this->tokenStore->isSet() && !$this->tokenStore->isUnreadable() && $ws !== null && ($ws['name'] ?? '') !== '';
     }
 
     /**

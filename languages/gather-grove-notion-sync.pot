@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Gather Grove Sync for Notion 0.53.2\n"
+"Project-Id-Version: Gather Grove Sync for Notion 0.54.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/gather-grove-notion-sync\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-10-18T20:45:19+00:00\n"
+"POT-Creation-Date: 2026-10-19T00:20:19+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: gather-grove-notion-sync\n"
@@ -57,9 +57,9 @@ msgid "Open Notion Sync →"
 msgstr ""
 
 #: src/Admin/Screen.php:108
-#: src/OAuthConnect.php:94
-#: src/OAuthConnect.php:129
-#: src/OAuthConnect.php:187
+#: src/OAuthConnect.php:96
+#: src/OAuthConnect.php:131
+#: src/OAuthConnect.php:189
 msgid "Forbidden"
 msgstr ""
 
@@ -205,7 +205,7 @@ msgstr ""
 #: src/Admin/Screens/ActivityScreen.php:165
 #: src/Admin/Screens/FormsScreen.php:228
 #: src/Admin/Screens/FormsScreen.php:297
-#: src/Settings.php:1087
+#: src/Settings.php:1098
 #, php-format
 msgid "%s ago"
 msgstr ""
@@ -301,7 +301,7 @@ msgid "Try <strong>Rescan forms</strong> above — it clears the cache and rewal
 msgstr ""
 
 #: src/Admin/Screens/FormsScreen.php:333
-#: src/Settings.php:987
+#: src/Settings.php:998
 msgctxt "separator between field names in a list"
 msgid ", "
 msgstr ""
@@ -753,7 +753,7 @@ msgstr[1] ""
 msgid "%1$s · last %2$s ago"
 msgstr ""
 
-#: src/OAuthConnect.php:172
+#: src/OAuthConnect.php:174
 msgid "your workspace"
 msgstr ""
 
@@ -887,7 +887,7 @@ msgid "Finish setup to start syncing"
 msgstr ""
 
 #: src/Settings.php:661
-#: src/Settings.php:950
+#: src/Settings.php:961
 msgid "Connect to Notion"
 msgstr ""
 
@@ -909,370 +909,398 @@ msgstr ""
 msgid "Dismiss"
 msgstr ""
 
-#: src/Settings.php:702
+#: src/Settings.php:705
 msgid "Notion database"
 msgstr ""
 
-#: src/Settings.php:702
+#: src/Settings.php:705
 msgid "Choose where submissions land. After connecting above (or pasting a manual token), use <strong>Pick from your Notion databases</strong> to select one — or paste the ID by hand."
 msgstr ""
 
-#: src/Settings.php:705
+#: src/Settings.php:708
 msgid "Default Notion Database ID"
 msgstr ""
 
-#: src/Settings.php:708
+#: src/Settings.php:711
 msgid "Pick from your Notion databases"
 msgstr ""
 
-#: src/Settings.php:710
+#: src/Settings.php:713
 msgid "The 32-character ID from the database URL (the part before <code>?v=</code>). Forms without a per-form override (set below in <strong>Form Selection</strong>) land here. Don't have one? Use <strong>Create a Notion database</strong> below."
 msgstr ""
 
-#: src/Settings.php:716
+#: src/Settings.php:719
 msgid "Connect manually instead (advanced / self-hosted)"
 msgstr ""
 
-#: src/Settings.php:717
+#: src/Settings.php:720
 msgid "For self-hosters or anyone using their own Notion <em>internal</em> integration: invite the integration to your database first (open the database as a full page → <code>•••</code> menu → Connections → add your integration), then paste its token here."
 msgstr ""
 
-#: src/Settings.php:720
+#: src/Settings.php:723
 msgid "Notion Integration Token"
 msgstr ""
 
-#: src/Settings.php:722
+#: src/Settings.php:725
 msgid "Token is saved — enter a new value to replace it"
 msgstr ""
 
-#: src/Settings.php:722
+#: src/Settings.php:725
 msgid "paste your Notion integration token (starts with secret_ or ntn_)"
 msgstr ""
 
-#: src/Settings.php:726
-msgid "⚠ A token is saved, but it could not be encrypted on this server and is stored as readable text. Anyone who can read your database can read it. Ask your host whether OpenSSL supports AES-256-GCM, then save the token again. Leave blank to keep it, enter a new value to replace it, or use <strong>Disconnect</strong> above to remove it."
-msgstr ""
-
 #: src/Settings.php:728
-msgid "🔒 A token is saved (encrypted at rest using AES-256-GCM with a key derived from your <code>AUTH_KEY</code>). Leave blank to keep it, enter a new value to replace it, or use <strong>Disconnect</strong> above to remove it."
+msgid "⚠ A token is saved, but this site can no longer read it: the security keys in <code>wp-config.php</code> changed. Paste the token again, or connect above."
 msgstr ""
 
 #: src/Settings.php:731
+msgid "⚠ A token is saved, but it could not be encrypted on this server and is stored as readable text. Anyone who can read your database can read it. Ask your host whether OpenSSL supports AES-256-GCM, then save the token again. Leave blank to keep it, enter a new value to replace it, or use <strong>Disconnect</strong> above to remove it."
+msgstr ""
+
+#: src/Settings.php:733
+msgid "🔒 A token is saved (encrypted at rest using AES-256-GCM with a key derived from your <code>AUTH_KEY</code>). Leave blank to keep it, enter a new value to replace it, or use <strong>Disconnect</strong> above to remove it."
+msgstr ""
+
+#: src/Settings.php:736
 msgid "Stored encrypted at rest using AES-256-GCM with a key derived from your <code>AUTH_KEY</code>."
 msgstr ""
 
-#: src/Settings.php:740
+#: src/Settings.php:745
 msgid "Create a Notion database"
 msgstr ""
 
-#: src/Settings.php:740
-#: src/Settings.php:1177
+#: src/Settings.php:745
+#: src/Settings.php:1188
 msgid "(optional)"
 msgstr ""
 
-#: src/Settings.php:744
+#: src/Settings.php:749
 msgid "Form selection"
 msgstr ""
 
-#: src/Settings.php:744
+#: src/Settings.php:749
 msgid "Elementor auto-generates form IDs like <code>7a8b3c1d</code>. To make them readable, edit the form in Elementor, click the form widget, then go to <strong>Content → Form ID</strong> (or <strong>Advanced → CSS ID</strong> in older versions) and set something like <code>contact-main</code>. Forms appear below the first time they submit."
 msgstr ""
 
-#: src/Settings.php:747
+#: src/Settings.php:752
 msgid "Sync mode"
 msgstr ""
 
-#: src/Settings.php:752
+#: src/Settings.php:757
 msgid "All forms on this site"
 msgstr ""
 
-#: src/Settings.php:756
+#: src/Settings.php:761
 msgid "Only the selected forms below"
 msgstr ""
 
-#: src/Settings.php:762
+#: src/Settings.php:767
 msgid "Discovered forms"
 msgstr ""
 
-#: src/Settings.php:766
+#: src/Settings.php:771
 msgid "No forms seen yet"
 msgstr ""
 
-#: src/Settings.php:767
+#: src/Settings.php:772
 msgid "Submit each form once and refresh this page, and it will appear here — or add its ID under <strong>Additional form IDs</strong> below and save, which lists it straight away."
 msgstr ""
 
-#: src/Settings.php:772
+#: src/Settings.php:777
 msgid "Tick a form to include it when sync mode is \"Only selected forms.\" The optional <strong>Database override</strong> field next to each form sends that form's submissions to a different Notion database than the default above. Leave blank to use the default."
 msgstr ""
 
-#: src/Settings.php:774
+#: src/Settings.php:779
 msgid "<strong>Give a form its own database.</strong> Pick a parent page once, then hit <em>Create database</em> on any form below — it creates the database in Notion, names it after the form, and fills in that form's override for you. The integration must already be added to the parent page (<code>•••</code> → <strong>Connections</strong>)."
 msgstr ""
 
-#: src/Settings.php:775
+#: src/Settings.php:780
 msgid "Search parent page by title (blank = recent)"
 msgstr ""
 
-#: src/Settings.php:776
-#: src/Settings.php:996
+#: src/Settings.php:781
+#: src/Settings.php:1007
 msgid "Search"
 msgstr ""
 
-#: src/Settings.php:791
+#: src/Settings.php:796
 msgid "added by hand — no submission seen yet"
 msgstr ""
 
 #. translators: %s: human-readable time difference, e.g. "2 hours".
-#: src/Settings.php:796
+#: src/Settings.php:801
 #, php-format
 msgid "last submission %s ago"
 msgstr ""
 
-#: src/Settings.php:803
+#: src/Settings.php:808
 msgid "Database override:"
 msgstr ""
 
-#: src/Settings.php:808
+#: src/Settings.php:813
 msgid "leave blank to use default"
 msgstr ""
 
-#: src/Settings.php:815
-#: src/Settings.php:1009
+#: src/Settings.php:820
+#: src/Settings.php:1020
 msgid "Create database"
 msgstr ""
 
-#: src/Settings.php:825
+#: src/Settings.php:830
 msgid "Additional form IDs"
 msgstr ""
 
-#: src/Settings.php:828
+#: src/Settings.php:833
 msgid "One form ID per line. Useful for forms that haven't submitted yet but should be enabled."
 msgstr ""
 
-#: src/Settings.php:835
+#: src/Settings.php:840
 msgid "Shared fields"
 msgstr ""
 
-#: src/Settings.php:835
+#: src/Settings.php:840
 msgid "Fields with these names share a single column in Notion across all forms — useful for identity fields like <code>Email</code> so the same person's submissions group together. Other fields are prefixed with the form name (e.g. <code>Contact: Subject</code>) to avoid collisions."
 msgstr ""
 
-#: src/Settings.php:838
+#: src/Settings.php:843
 msgid "Shared field names"
 msgstr ""
 
 #. translators: 1-4: system column names, kept untranslated because they are the literal Notion column titles.
-#: src/Settings.php:848
+#: src/Settings.php:853
 #, php-format
 msgid "One per line. Matching is case-insensitive; the casing here becomes the column name in Notion. Don't include the system column names: %1$s, %2$s, %3$s, %4$s."
 msgstr ""
 
-#: src/Settings.php:861
+#: src/Settings.php:866
 msgid "Column rename map"
 msgstr ""
 
-#: src/Settings.php:861
+#: src/Settings.php:866
 msgid "Translate plugin-computed column names to renamed columns in Notion. After you rename a column in Notion (e.g. <code>Contact: Subject</code> → <code>Topic</code>), add an entry here so the plugin keeps writing to <strong>Topic</strong>. Renames are retroactive — Notion preserves existing data."
 msgstr ""
 
-#: src/Settings.php:864
+#: src/Settings.php:869
 msgid "Renames"
 msgstr ""
 
-#: src/Settings.php:866
+#: src/Settings.php:871
 msgid ""
 "Contact: Subject -> Topic\n"
 "Contact: Message -> Body\n"
 "Submitted At -> Received"
 msgstr ""
 
-#: src/Settings.php:869
+#: src/Settings.php:874
 msgid "One rename per line. Format: <code>Old Name -&gt; New Name</code>. Names are case-sensitive. Applies to every database the plugin writes to."
 msgstr ""
 
-#: src/Settings.php:873
+#: src/Settings.php:878
 msgid "Current columns in Notion"
 msgstr ""
 
-#: src/Settings.php:884
+#: src/Settings.php:889
 msgid "Deduplication"
 msgstr ""
 
-#: src/Settings.php:884
+#: src/Settings.php:889
 msgid "When enabled, submissions whose value in the chosen column matches an existing row will <strong>update that row</strong> instead of creating a new one, and append a fresh entry to the page body. The page title is preserved on update so the original \"first contact\" stays visible."
 msgstr ""
 
-#: src/Settings.php:887
+#: src/Settings.php:892
 msgid "Dedup mode"
 msgstr ""
 
-#: src/Settings.php:892
+#: src/Settings.php:897
 msgid "Merge submissions that share a value in the column below"
 msgstr ""
 
-#: src/Settings.php:897
+#: src/Settings.php:902
 msgid "Match on column"
 msgstr ""
 
 #. translators: %s: the default dedup column name, a literal Notion column title.
-#: src/Settings.php:902
+#: src/Settings.php:907
 #, php-format
 msgid "Notion column name to match against (case-sensitive). Default: %s. Should be one of your shared fields above — otherwise the column will only ever be populated by one form, and dedup won't find matches across forms. If the value is missing in a submission, that submission falls through to creating a new row."
 msgstr ""
 
-#: src/Settings.php:911
+#: src/Settings.php:916
 msgid "Save settings"
 msgstr ""
 
-#: src/Settings.php:922
+#: src/Settings.php:927
 msgid "Connection"
 msgstr ""
 
-#: src/Settings.php:925
+#: src/Settings.php:930
 msgid "Connected"
 msgstr ""
 
 #. translators: %s: the Notion workspace name, wrapped in <strong>.
-#: src/Settings.php:928
+#: src/Settings.php:933
 #, php-format
 msgid "Connected to Notion workspace %s"
 msgstr ""
 
 #. translators: %s: human-readable time difference, e.g. "3 days".
-#: src/Settings.php:934
+#: src/Settings.php:939
 #, php-format
 msgid "since %s ago"
 msgstr ""
 
-#: src/Settings.php:942
-#: src/Settings.php:964
+#: src/Settings.php:947
+#: src/Settings.php:975
 msgid "Disconnect"
 msgstr ""
 
-#: src/Settings.php:943
-#: src/Settings.php:965
+#: src/Settings.php:948
+#: src/Settings.php:976
 msgid "Removes the stored token. Your database choice and field mappings are kept."
 msgstr ""
 
-#: src/Settings.php:946
+#: src/Settings.php:953
+msgid "Needs reconnecting"
+msgstr ""
+
+#: src/Settings.php:954
+msgid "A Notion connection is saved, but this site can no longer read it, because the security keys in <code>wp-config.php</code> changed (this happens when a site moves to a new host). Nothing is reaching Notion. Connect again below, or copy the old keys back into <code>wp-config.php</code>."
+msgstr ""
+
+#: src/Settings.php:957
 msgid "One click connects this site to your Notion workspace — no token copying, no manual database IDs. Notion's consent screen lets you choose exactly which pages and databases to grant access to."
 msgstr ""
 
-#: src/Settings.php:952
+#: src/Settings.php:963
 msgid "A manual token is currently saved — connecting via OAuth will replace it."
 msgstr ""
 
-#: src/Settings.php:978
+#: src/Settings.php:989
 msgid "Save a Notion integration token above first; this section will let you create a fresh database from inside the plugin."
 msgstr ""
 
 #. translators: %s: the four system column names, already joined into a list.
-#: src/Settings.php:985
+#: src/Settings.php:996
 #, php-format
 msgid "Creates a new Notion database under a page you pick. The integration must already be added to that page in Notion (open the page, click <code>•••</code> → <strong>Connections</strong> → add your integration). The new database starts with the title property and the four system columns the plugin writes to (%s); other columns auto-extend as forms submit."
 msgstr ""
 
-#: src/Settings.php:993
+#: src/Settings.php:1004
 msgid "Find parent page"
 msgstr ""
 
-#: src/Settings.php:995
+#: src/Settings.php:1006
 msgid "Search by title (or leave blank to list recent)"
 msgstr ""
 
-#: src/Settings.php:1001
+#: src/Settings.php:1012
 msgid "New database title"
 msgstr ""
 
-#: src/Settings.php:1003
+#: src/Settings.php:1014
 msgctxt "default title for a newly created Notion database"
 msgid "Form Submissions"
 msgstr ""
 
-#: src/Settings.php:1023
+#: src/Settings.php:1034
 msgid "No database configured yet"
 msgstr ""
 
-#: src/Settings.php:1024
+#: src/Settings.php:1035
 msgid "Once you connect Notion and choose a database above, its columns are listed here."
 msgstr ""
 
-#: src/Settings.php:1031
+#: src/Settings.php:1042
 msgid "Pulled from the cached schema. If a database is missing from this list or columns look stale, run <strong>Test connection &amp; refresh schema</strong> on the <strong>Tools</strong> tab to refetch."
 msgstr ""
 
-#: src/Settings.php:1044
+#: src/Settings.php:1055
 msgid "schema not cached (run Test connection & refresh schema)"
 msgstr ""
 
 #. translators: %s: number of columns in the Notion database.
-#: src/Settings.php:1056
+#: src/Settings.php:1067
 #, php-format
 msgid "%s column"
 msgid_plural "%s columns"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Settings.php:1075
+#: src/Settings.php:1086
 msgid "Connection has not been tested yet. Save your credentials, then run <strong>Test connection &amp; refresh schema</strong> on the <strong>Tools</strong> tab."
 msgstr ""
 
-#: src/Settings.php:1090
+#: src/Settings.php:1101
 msgid "just now"
 msgstr ""
 
-#: src/Settings.php:1093
+#: src/Settings.php:1104
 msgid "Connected to Notion."
 msgstr ""
 
-#: src/Settings.php:1094
+#: src/Settings.php:1105
 msgid "Connection issue."
 msgstr ""
 
 #. translators: %s: when the connection was last checked, e.g. "5 minutes ago".
-#: src/Settings.php:1098
+#: src/Settings.php:1109
 #, php-format
 msgid "Last checked %s."
 msgstr ""
 
-#: src/Settings.php:1119
+#: src/Settings.php:1130
 #: assets/admin/js/notion-sync-admin.js:264
 msgid "unknown error"
 msgstr ""
 
-#: src/Settings.php:1153
+#: src/Settings.php:1164
 msgid "Default database"
 msgstr ""
 
 #. translators: %s: the form's name.
-#: src/Settings.php:1160
+#: src/Settings.php:1171
 #, php-format
 msgid "Form: %s"
 msgstr ""
 
 #. translators: %s: a source's name, e.g. "Gather Grove Booking".
-#: src/Settings.php:1169
+#: src/Settings.php:1180
 #, php-format
 msgid "Source: %s"
 msgstr ""
 
-#: src/Settings.php:1174
+#: src/Settings.php:1185
 msgid "Configured database"
 msgstr ""
 
-#: src/Settings.php:1177
+#: src/Settings.php:1188
 msgid "Per-database overrides"
 msgstr ""
 
-#: src/Settings.php:1178
+#: src/Settings.php:1189
 msgid "When the same plugin-computed column name should map to <strong>different</strong> Notion column names in different databases (e.g. <code>Contact: Subject</code> → <code>Topic</code> in DB A but → <code>Inquiry</code> in DB B), put a per-DB override here. Per-database overrides take precedence over the global map above for that database; otherwise the global map applies."
 msgstr ""
 
-#: src/Settings.php:1192
+#: src/Settings.php:1203
 msgid ""
 "Contact: Subject -> Topic\n"
 "Submitted At -> Received in this DB"
+msgstr ""
+
+#: src/SiteChanges.php:63
+msgid "Sync for Notion: the Notion connection (nothing is reaching Notion until you connect again)"
+msgstr ""
+
+#. translators: %s: the incoming webhook's new address.
+#: src/SiteChanges.php:111
+#, php-format
+msgid "Sync for Notion incoming webhook: update anything that posts to it (Zapier, Make, a script) to %s"
+msgstr ""
+
+#. translators: %s: the incoming webhook's old address.
+#: src/SiteChanges.php:118
+#, php-format
+msgid "They still post to the old address, %s, and nothing they send reaches Notion. The secret is unchanged."
 msgstr ""
 
 #: assets/admin/js/notion-sync-admin.js:25

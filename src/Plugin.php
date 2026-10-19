@@ -382,6 +382,10 @@ final class Plugin
         $integrations->boot();
         (new Integrations\WebhookEndpoint())->register();
 
+        // Core's site-identity notices: what new wp-config.php keys or a new
+        // address did to Sync for Notion (core site-identity spec §2, §3.2).
+        (new SiteChanges($tokenStore, $adminContext))->register();
+
         // Core's member/email_changed event → move the member's Notion row to
         // the new address instead of letting the next sync make a second one.
         (new EmailChangeSync($tokenStore, $client, $schemaManager, $databaseRouter, $columnRenamer, $logger))->register();
