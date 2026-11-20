@@ -30,6 +30,7 @@ final class SubmissionSyncer
         private readonly SchemaManager $schemaManager,
         private readonly Logger $logger,
         private readonly ColumnRenamer $columnRenamer,
+        private readonly ?SyncHealth $health = null,
     ) {
     }
 
@@ -292,6 +293,11 @@ final class SubmissionSyncer
                 'source'         => (string) ($payload['source'] ?? 'live'),
             ]);
         }
+
+        // The Activity log alone is not enough: nobody reads it. SyncHealth turns
+        // a run of failures into an email, an admin notice and a Site Health
+        // result, and clears them on the next success.
+        $this->health?->note($result, $this->client);
 
         // On a live-path failure, hand the submission to the core async retry
         // layer. JobRunner re-runs Plugin::RETRY_HOOK with backoff and parks the

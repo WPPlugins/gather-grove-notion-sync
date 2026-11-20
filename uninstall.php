@@ -50,6 +50,7 @@ const GATHER_GROVE_NOTION_SYNC_UNINSTALL_OPTIONS = array(
 	'gather_grove_notion_sync_source_database',
 	'gather_grove_notion_sync_source_disabled',
 	'gather_grove_notion_sync_webhook_secret',
+	'gather_grove_notion_sync_health',
 );
 
 /**

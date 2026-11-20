@@ -57,6 +57,8 @@ final class Plugin
     public const OPTION_SOURCE_DISABLED          = 'gather_grove_notion_sync_source_disabled';
     public const OPTION_SOURCE_DATABASE          = 'gather_grove_notion_sync_source_database';
     public const OPTION_ONBOARDING_DISMISSED     = 'gather_grove_notion_sync_onboarding_dismissed';
+    /** The current run of failed syncs, while there is one ({@see SyncHealth}). */
+    public const OPTION_SYNC_HEALTH              = 'gather_grove_notion_sync_health';
     public const TRANSIENT_SCHEMA                = 'gather_grove_notion_sync_schema_cache';
 
     /**
@@ -318,9 +320,7 @@ final class Plugin
         $logger          = new Logger();
         $databaseRouter  = new DatabaseRouter();
         $columnRenamer   = new ColumnRenamer();
-        $syncer          = new SubmissionSyncer($client, $schemaManager, $logger, $columnRenamer);
         $formDefinitions = new FormDefinitionResolver();
-        $backfillRunner  = new BackfillRunner($syncer, $formRegistry, $formDefinitions, $databaseRouter);
         $formInspector   = new FormInspector($formRegistry, $formDefinitions, $databaseRouter, $schemaManager, $columnRenamer);
         // Admin Shell integration (admin-shell-contract.md, ADR 0001). Detect the
         // shell once — GG_Core_Loader brings the Registry class up at
@@ -334,6 +334,11 @@ final class Plugin
         $shellPresent = class_exists('\\GatherGrove\\Core\\Admin\\Shell\\Registry')
             || class_exists('\\GatherGrove\\Booking\\Admin\\Shell\\Registry');
         $adminContext = $shellPresent ? Admin\AdminContext::modular() : Admin\AdminContext::standalone();
+
+        $syncHealth = new SyncHealth($tokenStore, $adminContext);
+        $syncHealth->register();
+        $syncer     = new SubmissionSyncer($client, $schemaManager, $logger, $columnRenamer, $syncHealth);
+        $backfillRunner = new BackfillRunner($syncer, $formRegistry, $formDefinitions, $databaseRouter);
 
         $oauthConnect    = new OAuthConnect($tokenStore, $adminContext);
         $oauthConnect->register();
