@@ -71,6 +71,56 @@ final class SyncedSubmissions
         dbDelta($sql);
     }
 
+    /**
+     * The Elementor submission the live path is handling right now: the newest
+     * row saved for this form in the last two minutes that is not yet marked.
+     *
+     * 🔑 Elementor Pro runs its "Collect Submissions" action BEFORE it fires
+     * `elementor_pro/forms/new_record`, so by the time the live handler runs
+     * the row exists — but Elementor keeps its id private. Looking it up here
+     * is what lets a submission pushed live be marked, so a later backfill
+     * does not push it to Notion a second time (audit 2026-11 H5).
+     *
+     * "Not yet marked" keeps two people submitting the same form in the same
+     * moment from both claiming the newer row. 0 when Elementor is not storing
+     * submissions (nothing to mark, and nothing for a backfill to find).
+     */
+    public static function latestUnsyncedElementorId(string $formId): int
+    {
+        if ($formId === '') {
+            return 0;
+        }
+
+        global $wpdb;
+        $submissions = $wpdb->prefix . 'e_submissions';
+
+        if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $submissions)) !== $submissions) {
+            return 0;
+        }
+
+        $ids = array_map('intval', (array) $wpdb->get_col(
+            $wpdb->prepare(
+                'SELECT id FROM %i WHERE element_id = %s AND created_at_gmt >= %s ORDER BY id DESC LIMIT 5',
+                $submissions,
+                $formId,
+                gmdate('Y-m-d H:i:s', time() - 2 * MINUTE_IN_SECONDS)
+            )
+        ));
+
+        if ($ids === []) {
+            return 0;
+        }
+
+        $synced = self::filterSynced($ids);
+        foreach ($ids as $id) {
+            if (!isset($synced[$id])) {
+                return $id;
+            }
+        }
+
+        return 0;
+    }
+
     /** Record one submission as pushed. Idempotent. */
     public static function mark(int $submissionId): void
     {

@@ -43,7 +43,36 @@ final class SubmissionSyncer
      */
     public function syncFromQueue(string $databaseId, array $payload): string
     {
-        return $this->doSync($databaseId, $payload, false);
+        return $this->rememberElementorSubmission($payload, $this->doSync($databaseId, $payload, false));
+    }
+
+    /**
+     * Marks the Elementor submission a live payload came from as pushed, once
+     * Notion has it.
+     *
+     * 🚨 Until 0.56.1 only the backfill marked anything (audit 2026-11 H5):
+     * every submission that had already synced live was pushed again by the
+     * first backfill, a duplicate row each (or, with merging on, a second
+     * count and a second transcript). Marked here, in the one place both the
+     * live write and its queued retry pass through.
+     *
+     * ⚠ `elementorSubmissionId`, never `submissionId`: other sources pass
+     * their own local ids there (see Api), and marking those would make the
+     * backfill skip unrelated Elementor rows.
+     *
+     * @param array<string,mixed> $payload
+     * @param 'created'|'updated'|'failed'|'skipped' $result
+     * @return 'created'|'updated'|'failed'|'skipped'
+     */
+    private function rememberElementorSubmission(array $payload, string $result): string
+    {
+        $id = (int) ($payload['elementorSubmissionId'] ?? 0);
+
+        if ($id > 0 && in_array($result, ['created', 'updated', 'skipped'], true)) {
+            SyncedSubmissions::mark($id);
+        }
+
+        return $result;
     }
 
     public function getLastError(): ?string
@@ -128,7 +157,7 @@ final class SubmissionSyncer
      */
     public function sync(string $databaseId, array $payload): string
     {
-        return $this->doSync($databaseId, $payload, true);
+        return $this->rememberElementorSubmission($payload, $this->doSync($databaseId, $payload, true));
     }
 
     /**

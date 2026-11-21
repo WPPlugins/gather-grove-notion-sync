@@ -56,6 +56,10 @@ final class FormHandler
             'sourceUrl'   => Plugin::refererUrl(),
             'submittedAt' => time(),
             'source'      => 'live',
+            // Elementor's own id for this submission, so the syncer can mark
+            // it pushed (now, or when a queued retry succeeds) and a later
+            // backfill skips it instead of creating a second Notion row.
+            'elementorSubmissionId' => SyncedSubmissions::latestUnsyncedElementorId($formId),
         ];
 
         $this->syncer->sync($databaseId, $payload);
