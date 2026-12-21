@@ -120,8 +120,8 @@ final class Menu {
 		if ( [] !== \GatherGrove\Core\Admin\Team\RoleRegistry::assignable() && $can( \GatherGrove\Core\Admin\Team\Capability::CAP ) ) {
 			$add_submenu(
 				self::PARENT_SLUG,
-				__( 'Team', 'gather-grove-core' ),
-				__( 'Team', 'gather-grove-core' ),
+				__( 'Team roles', 'gather-grove-core' ),
+				__( 'Team roles', 'gather-grove-core' ),
 				\GatherGrove\Core\Admin\Team\Capability::CAP,
 				\GatherGrove\Core\Admin\Team\Page::SLUG,
 				[ \GatherGrove\Core\Admin\Team\Page::class, 'render' ]

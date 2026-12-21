@@ -81,8 +81,22 @@ final class Notifier {
 	 *   but the most time-sensitive thing a studio ever has to say, and useless
 	 *   an hour late.
 	 *
+	 * - `team.task_mentioned` — a colleague said your name in a comment on a
+	 *   task (Gather Grove Team). The same shape as `space.mentioned`: one
+	 *   person to another, and stale within the hour.
+	 * - `team.run_due` — a checklist you were given is due within the half
+	 *   hour and nobody has started it (Team). The staff-side twin of
+	 *   `session.reminder`: the door has to be open before the class is.
+	 *   ⚠ Both titles carry a task's or a checklist's NAME, written by the
+	 *   studio. Team never puts notes, comments or steps in a title; a studio
+	 *   that types a door code into a title has put it in its emails too.
+	 *
 	 * What is deliberately NOT here, and why:
 	 *
+	 * - `team.task_assigned`, `team.task_commented`, `team.task_due_soon`,
+	 *   `team.task_overdue` — Team's other bell kinds. Work that can wait for
+	 *   the bell, the email or the morning digest; a job that buzzes every
+	 *   time somebody hands one out is a job people mute.
 	 * - `client.birthday`, `client.milestone` — lovely, and not worth a buzz.
 	 *   A celebration that interrupts is not a celebration.
 	 * - `membership.payment_failed`, `grace_ending`, `grace_expired` — genuinely
@@ -93,7 +107,7 @@ final class Notifier {
 	 *
 	 * @var list<string>
 	 */
-	private const PUSHABLE = array( 'space.mentioned', 'session.reminder' );
+	private const PUSHABLE = array( 'space.mentioned', 'session.reminder', 'team.task_mentioned', 'team.run_due' );
 
 	/**
 	 * Static payload — never instantiated.

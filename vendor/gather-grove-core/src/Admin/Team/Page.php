@@ -53,8 +53,8 @@ final class Page {
 			return;
 		}
 		add_users_page(
-			__( 'Gather Grove Team', 'gather-grove-core' ),
-			__( 'Gather Grove Team', 'gather-grove-core' ),
+			__( 'Team roles', 'gather-grove-core' ),
+			__( 'Team roles', 'gather-grove-core' ),
 			Capability::CAP,
 			self::SLUG,
 			[ self::class, 'render' ]
@@ -76,7 +76,7 @@ final class Page {
 		$service    = new RoleService();
 
 		echo '<div class="wrap gg-shell-page gg-shell-team">';
-		printf( '<h1>%s</h1>', esc_html__( 'Team', 'gather-grove-core' ) );
+		printf( '<h1>%s</h1>', esc_html__( 'Team roles', 'gather-grove-core' ) );
 		printf(
 			'<p class="gg-shell-page__intro">%s</p>',
 			esc_html__( 'Who on your staff can do what. Tick the roles each person should have — someone can hold several (an instructor who also works the front desk). Roles from other plugins are shown but never changed here.', 'gather-grove-core' )

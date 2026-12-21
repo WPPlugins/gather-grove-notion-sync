@@ -74,8 +74,7 @@ msgstr "Impostazioni"
 msgid "Dashboard"
 msgstr "Bacheca"
 
-#: src/Admin/Shell/Menu.php:123 src/Admin/Shell/Menu.php:124
-#: src/Admin/Team/Page.php:79 src/Reports/Groups.php:101
+#: src/Reports/Groups.php:101
 msgid "Team"
 msgstr "Team"
 
@@ -99,9 +98,11 @@ msgstr "Scheda delle impostazioni sconosciuta."
 msgid "You are not allowed to change these settings."
 msgstr "Non hai i permessi per modificare queste impostazioni."
 
+#: src/Admin/Shell/Menu.php:123 src/Admin/Shell/Menu.php:124
 #: src/Admin/Team/Page.php:56 src/Admin/Team/Page.php:57
-msgid "Gather Grove Team"
-msgstr "Team di Gather Grove"
+#: src/Admin/Team/Page.php:79
+msgid "Team roles"
+msgstr "Ruoli del team"
 
 #: src/Admin/Team/Page.php:72 src/Admin/Team/Page.php:230
 #: src/Admin/Team/Page.php:242

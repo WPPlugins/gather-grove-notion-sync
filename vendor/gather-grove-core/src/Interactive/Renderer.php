@@ -21,7 +21,7 @@ defined( 'ABSPATH' ) || exit;
  *         data-gg-state="lesson:412:b7f2.3f9a1c0e5b7d2a46"
  *         data-gg-config="{…}">
  *   <div class="gg-interactive__mount"></div>
- *   <noscript><p class="gg-interactive__fallback">…</p></noscript>
+ *   <p class="gg-interactive__fallback">…</p>
  *   <figcaption class="gg-interactive__caption">…</figcaption>
  * </figure>
  * ```
@@ -36,6 +36,14 @@ defined( 'ABSPATH' ) || exit;
  * becomes `{ id, url, alt, mime }` (images add `width` / `height`), so a
  * widget never calls the media REST API and a logged-out visitor sees the
  * same images a member does. A deleted attachment resolves to null.
+ *
+ * The fallback sentence is a plain `<p>`, never `<noscript>`:
+ * WordPress 7.2's `wp_kses()` stops at an opening NOSCRIPT and drops the rest
+ * of the input, which cut the caption and the closing `</figure>` out of the
+ * Elementor widget. `gg-interactive.css` hides the sentence instead, under
+ * `@media (scripting: enabled)` (before any script runs, so no flash) and
+ * under `[data-gg-mounted]` (the runtime's marker, for browsers without that
+ * media feature). A visitor with JS off matches neither and reads it.
  */
 final class Renderer {
 
@@ -45,8 +53,8 @@ final class Renderer {
 	/**
 	 * Every tag and attribute {@see self::render()} and {@see self::notice()}
 	 * emit, for a surface that has to echo the markup through `wp_kses()`
-	 * (an Elementor widget's `render()`). `wp_kses_post` would strip the
-	 * `<noscript>`, leaving the fallback sentence visible to everyone.
+	 * (an Elementor widget's `render()`). No `<noscript>`: WP 7.2's kses drops
+	 * everything from an opening NOSCRIPT on (see the class docblock).
 	 *
 	 * @return array<string, array<string, bool>>
 	 */
@@ -62,7 +70,6 @@ final class Renderer {
 		return array(
 			'figure'     => $data,
 			'div'        => array( 'class' => true ),
-			'noscript'   => array(),
 			'p'          => array( 'class' => true ),
 			'figcaption' => array( 'class' => true ),
 		);
@@ -142,7 +149,7 @@ final class Renderer {
 		$html .= '><div class="gg-interactive__mount"></div>';
 
 		if ( '' !== $widget['fallback'] ) {
-			$html .= '<noscript><p class="gg-interactive__fallback">' . esc_html( $widget['fallback'] ) . '</p></noscript>';
+			$html .= '<p class="gg-interactive__fallback">' . esc_html( $widget['fallback'] ) . '</p>';
 		}
 
 		$caption = sanitize_text_field( (string) ( $args['caption'] ?? '' ) );

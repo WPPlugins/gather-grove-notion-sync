@@ -2,9 +2,9 @@
 Contributors: gturtle108
 Tags: notion, forms, woocommerce, elementor, sync
 Requires at least: 6.9
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 0.56.1
+Stable tag: 0.56.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -210,6 +210,9 @@ uninstalling this plugin deliberately leaves them in place.
 6. Activity — the recent sync log with created, updated and failed badges and direct "View in Notion" links.
 
 == Changelog ==
+
+= 0.56.2 =
+* Fixed: Pages no longer load unstyled after a plugin update on sites with a page cache: the cache is cleared when the plugin updates.
 
 = 0.56.1 =
 * Fixed: running a backfill no longer creates a second Notion row for form submissions that had already synced on their own. This applies to submissions received from this version on. Submissions that synced before you updated can still be duplicated by a backfill, so if you need one, limit it to the forms or dates that were missed.

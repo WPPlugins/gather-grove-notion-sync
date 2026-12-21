@@ -1,14 +1,14 @@
 # Copyright (C) Gather Grove. This file is distributed under the GPL-2.0-or-later license.
 msgid ""
 msgstr ""
-"Project-Id-Version: Gather Grove Core 0.89.0\n"
+"Project-Id-Version: Gather Grove Core 0.96.0\n"
 "Report-Msgid-Bugs-To: https://github.com/GTurtle108/gather-grove-core/issues\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-10-19T19:27:18+00:00\n"
+"POT-Creation-Date: 2026-12-16T21:23:18+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: gather-grove-core\n"
@@ -84,9 +84,10 @@ msgstr ""
 
 #: src/Admin/Shell/Menu.php:123
 #: src/Admin/Shell/Menu.php:124
+#: src/Admin/Team/Page.php:56
+#: src/Admin/Team/Page.php:57
 #: src/Admin/Team/Page.php:79
-#: src/Reports/Groups.php:101
-msgid "Team"
+msgid "Team roles"
 msgstr ""
 
 #: src/Admin/Shell/SettingsPage.php:36
@@ -107,11 +108,6 @@ msgstr ""
 
 #: src/Admin/Shell/SettingsPage.php:117
 msgid "You are not allowed to change these settings."
-msgstr ""
-
-#: src/Admin/Team/Page.php:56
-#: src/Admin/Team/Page.php:57
-msgid "Gather Grove Team"
 msgstr ""
 
 #: src/Admin/Team/Page.php:72
@@ -1516,7 +1512,7 @@ msgstr ""
 msgid "These settings are too large to save."
 msgstr ""
 
-#: src/Interactive/Renderer.php:174
+#: src/Interactive/Renderer.php:181
 msgid "This page uses an interactive widget from a plugin that isn't active."
 msgstr ""
 
@@ -1547,6 +1543,48 @@ msgstr ""
 
 #: src/Interactive/StateStore.php:284
 msgid "Updated"
+msgstr ""
+
+#: src/Licensing/TrialBuyPrompt.php:141
+msgid "Buy Pro"
+msgstr ""
+
+#. translators: %s: product name, e.g. "Booking Pro".
+#: src/Licensing/TrialBuyPrompt.php:223
+#, php-format
+msgid "You are trying %s."
+msgstr ""
+
+#. translators: %s: product name, e.g. "Booking Pro".
+#: src/Licensing/TrialBuyPrompt.php:227
+#, php-format
+msgid "Your %s trial ends today."
+msgstr ""
+
+#. translators: 1: product name, e.g. "Booking Pro". 2: number of days.
+#: src/Licensing/TrialBuyPrompt.php:232
+#, php-format
+msgid "Your %1$s trial ends in %2$d day."
+msgid_plural "Your %1$s trial ends in %2$d days."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: product name, e.g. "Booking Pro".
+#: src/Licensing/TrialBuyPrompt.php:248
+#, php-format
+msgid "Buy %s"
+msgstr ""
+
+#. translators: 1: product name, e.g. "Booking Pro". 2: price, e.g. "$199/yr".
+#: src/Licensing/TrialBuyPrompt.php:252
+#, php-format
+msgid "Buy %1$s, %2$s"
+msgstr ""
+
+#. translators: %s: product name, e.g. "Booking Pro".
+#: src/Licensing/TrialBuyPrompt.php:272
+#, php-format
+msgid "Buy %s to keep your Pro features. Use the same email as your trial and your license carries over: nothing to reinstall."
 msgstr ""
 
 #: src/Mail/Admin/EmailDeliveryPage.php:99
@@ -2274,30 +2312,38 @@ msgid "Comment awaiting moderation"
 msgstr ""
 
 #: src/Player/Assets.php:58
-msgid "Seek"
+msgid "Back 15 seconds"
 msgstr ""
 
 #: src/Player/Assets.php:59
-msgid "Mute"
+msgid "Forward 15 seconds"
 msgstr ""
 
 #: src/Player/Assets.php:60
-msgid "Unmute"
+msgid "Seek"
 msgstr ""
 
 #: src/Player/Assets.php:61
-msgid "Volume"
+msgid "Mute"
 msgstr ""
 
 #: src/Player/Assets.php:62
-msgid "Playback speed"
+msgid "Unmute"
 msgstr ""
 
 #: src/Player/Assets.php:63
-msgid "Full screen"
+msgid "Volume"
 msgstr ""
 
 #: src/Player/Assets.php:64
+msgid "Playback speed"
+msgstr ""
+
+#: src/Player/Assets.php:65
+msgid "Full screen"
+msgstr ""
+
+#: src/Player/Assets.php:66
 msgid "Exit full screen"
 msgstr ""
 
@@ -2401,12 +2447,12 @@ msgstr ""
 msgid "Try again"
 msgstr ""
 
-#: src/Pwa/Push/Notifier.php:203
+#: src/Pwa/Push/Notifier.php:217
 msgid "Someone"
 msgstr ""
 
 #. translators: %s: the sender's display name.
-#: src/Pwa/Push/Notifier.php:209
+#: src/Pwa/Push/Notifier.php:223
 #, php-format
 msgid "%s sent you a message"
 msgstr ""
@@ -2610,6 +2656,10 @@ msgstr ""
 msgid "Marketing"
 msgstr ""
 
+#: src/Reports/Groups.php:101
+msgid "Team"
+msgstr ""
+
 #: src/Reports/Groups.php:115
 msgid "How are we doing, at a glance?"
 msgstr ""
@@ -2804,6 +2854,64 @@ msgstr ""
 
 #: src/REST/Errors.php:178
 msgid "One or more fields are invalid."
+msgstr ""
+
+#: src/Security/FieldCipher.php:272
+msgid "Gather Grove data key"
+msgstr ""
+
+#: src/Security/FieldCipher.php:293
+msgid "Security"
+msgstr ""
+
+#: src/Security/FieldCipher.php:298
+msgid "Gather Grove’s data key is in wp-config.php"
+msgstr ""
+
+#: src/Security/FieldCipher.php:301
+msgid "Gather Grove encrypts private member data (messages, notes, form answers) with this key. Keep a copy of wp-config.php with your backups: without the key, that data cannot be read."
+msgstr ""
+
+#: src/Security/FieldCipher.php:307
+msgid "Gather Grove’s data key in wp-config.php is not usable"
+msgstr ""
+
+#. translators: %s: the PHP constant's name.
+#: src/Security/FieldCipher.php:313
+#, php-format
+msgid "%s is defined but is neither base64 of 32 bytes nor a phrase of at least 32 characters, so it is ignored and the key in the database is used instead. Correct the line in wp-config.php."
+msgstr ""
+
+#: src/Security/FieldCipher.php:322
+msgid "Gather Grove’s stored data key is damaged"
+msgstr ""
+
+#. translators: %s: the option name.
+#: src/Security/FieldCipher.php:328
+#, php-format
+msgid "The option %s does not hold a valid key, so private data cannot be encrypted or read. Restore it from a backup; do not delete it."
+msgstr ""
+
+#. translators: %s: the option name.
+#: src/Security/FieldCipher.php:341
+#, php-format
+msgid "The older key in the database option %s is still used to read data written before the move. Keep it."
+msgstr ""
+
+#: src/Security/FieldCipher.php:353
+msgid "Gather Grove has not created a data key yet"
+msgstr ""
+
+#: src/Security/FieldCipher.php:354
+msgid "Nothing has been encrypted yet. A key is created the first time a Gather Grove plugin stores private data."
+msgstr ""
+
+#: src/Security/FieldCipher.php:359
+msgid "Move Gather Grove’s data key into wp-config.php"
+msgstr ""
+
+#: src/Security/FieldCipher.php:362
+msgid "Gather Grove’s data key is stored in the database, next to the data it protects. A copy of the database alone is then enough to read private member data. Copy this line into wp-config.php, above “That’s all, stop editing!”. The key stays the same, so everything already encrypted still reads. Keep the database copy too."
 msgstr ""
 
 #. translators: %s: how long until the visitor may try again, e.g. "12 mins".

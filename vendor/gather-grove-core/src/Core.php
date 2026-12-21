@@ -1290,8 +1290,82 @@ final class Core {
 	 *         a sibling plugin's copy that has it (NEW
 	 *         `Support\SiblingCopies`; safe because core is append-only).
 	 *         Additive.
+	 * 0.90.0: a light brand primary gets a dark label (core#136). Every
+	 *         plugin labels a `--gg-color-primary` fill with the fixed pale
+	 *         `--gg-color-text-inverse`; on a site whose primary is a light
+	 *         page ground (goldenturtlesound.com, `#F4F3EA`) every CTA read
+	 *         about 1.06:1. `StyleBridge::inline_vars()` now emits
+	 *         `--gg-color-on-primary` (dark ink) when the pale label fails AA
+	 *         on the primary the page paints, and NEW public
+	 *         `StyleBridge::on_primary()` answers the same for an emitter that
+	 *         prints its own palette (Booking). The brand colour is never
+	 *         changed. Dark primaries emit nothing new. `Palettes::inline_vars()`
+	 *         now also declares its preset's own `--gg-color-on-primary` (NEW
+	 *         `Palettes::ON_PRIMARY`), so a form or widget that re-scopes the
+	 *         primary never inherits a light site's dark ink. Additive.
+	 * 0.92.0: an operator's "no" is not an unsubscribe (core#245).
+	 *         `Consent::withdraw()` gains `bool $person_said_no = true`; only
+	 *         true files the address in `Consent\Suppressions` as
+	 *         unsubscribed. An import's / sheet's / unticked form's "no"
+	 *         (Pulse MemberAdder passes false) still records the account as
+	 *         withdrawn, so the person's own later yes takes effect without a
+	 *         Reconfirm email. Reconfirm and every person-made withdrawal are
+	 *         unchanged. New `wp gather-grove consent lift-operator-suppressions
+	 *         --source=<import> [--dry-run]` (`Suppressions::lift_operator_rows()`,
+	 *         `SuppressionStore::source()`) lifts rows an import filed before
+	 *         this. Additive (default argument).
+	 * 0.91.0: the player's back 15 / forward 15 buttons (Courses practice
+	 *         audio card). `gg-player.js` wraps Back 15 · Play · Forward 15 in
+	 *         a NEW `.gg-courses-media-player__transport` group at the head of
+	 *         the strip, on audio and video alike; each is a seek, never a
+	 *         play(). Two new `i18n` keys (`back`, `forward`). Below 480px the
+	 *         scrubber takes its own row so the extra buttons never squeeze
+	 *         it. Additive.
+	 * 0.93.0: a plain buy button while a trial runs (a studio on a trial
+	 *         couldn't find where to buy, 2026-12-02). NEW
+	 *         `TrialBuyPrompt::register()`: a plugin passes its product name,
+	 *         price label, its gathergrove.io `/buy/` URL and two readers (in
+	 *         trial? ends when?). Core prints a notice on that plugin's own
+	 *         screens only (days left, the button) and adds a menu item, both
+	 *         only while the trial runs and only for manage_options. Lives in
+	 *         the folder every wp.org build deletes, so the free zip never
+	 *         carries it. Callers guard with class_exists(). Additive.
+	 * 0.94.0: two staff notices may reach a phone. `Pwa\Push\Notifier`'s
+	 *         closed list gains `team.task_mentioned` (a colleague said your
+	 *         name on a task) and `team.run_due` (a checklist you were given
+	 *         is due within the half hour and untouched), both written to the
+	 *         bell by Gather Grove Team; its other kinds stay bell-only. The
+	 *         roles screen is labelled "Team roles" so that plugin can take
+	 *         the name "Team". One retired constant is kept, deprecated,
+	 *         on an interface: plugin copies released before it was retired
+	 *         still read it, and the newest core on a site runs them all
+	 *         (`RetiredPlanConstantTest`). Additive.
+	 * 0.95.0: field-level encryption. NEW `Security\FieldCipher` (static):
+	 *         `encrypt()` / `decrypt()` / `reencrypt()` / `is_encrypted()` /
+	 *         `needs_reencrypt()` / `is_available()` / `key_source()`, for data
+	 *         that can't be re-entered (private messages, chats, health
+	 *         answers). XChaCha20-Poly1305, envelope `gg1:<key id>:<b64>`, the
+	 *         caller's context bound in. Its own key, `gather_grove_data_key`
+	 *         (made once with INSERT IGNORE, never replaced, never deleted by
+	 *         any plugin), or `GATHER_GROVE_DATA_KEY` in wp-config, which wins
+	 *         while the database key stays readable. A Site Health test says
+	 *         where the key lives. Plain values pass through, so plugins adopt
+	 *         it a column at a time (security-standard §2). Also: the
+	 *         Interactive block's fallback is a plain <p>, not <noscript>,
+	 *         which WordPress 7.2's kses stops at. Additive.
+	 * 0.96.0: NEW `Site\PageCachePurge`. When Elementor deletes its
+	 *         generated CSS (`elementor/core/files/clear_cache`, on every
+	 *         plugin update), the full-page cache is cleared too, once per
+	 *         request: Breeze, WP Rocket, LiteSpeed, SG Optimizer, W3TC and
+	 *         WP Super Cache through their own hooks, and on Cloudways a
+	 *         regex PURGE to Varnish at 127.0.0.1:8080. Before this, Varnish
+	 *         served HTML linking the deleted CSS and pages loaded unstyled
+	 *         after each update (The Paeony, 12-16). Filters
+	 *         `gather_grove/site/page_cache_purge_enabled` and
+	 *         `gather_grove/site/varnish_purge_url`; event
+	 *         `gather_grove/site/page_cache_purged`. Additive.
 	 */
-	public const VERSION = '0.89.0';
+	public const VERSION = '0.96.0';
 
 	/**
 	 * Whether boot() has already announced readiness.

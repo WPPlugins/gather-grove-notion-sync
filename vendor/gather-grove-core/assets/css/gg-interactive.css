@@ -27,6 +27,23 @@
 	color: var(--gg-color-text-muted, #6b665e);
 }
 
+/* The fallback sentence is a plain <p>, not <noscript>: WP 7.2's kses drops
+   everything from an opening NOSCRIPT on, which cut the caption and </figure>
+   out of the Elementor widget. `scripting: enabled` hides it before any script
+   runs, so a JS visitor never sees it flash; the runtime's data-gg-mounted
+   marker covers browsers that predate that media feature. A visitor with JS
+   off matches neither and reads the sentence, as with <noscript>. */
+@media (scripting: enabled) {
+
+	.gg-interactive__fallback {
+		display: none;
+	}
+}
+
+[data-gg-mounted] .gg-interactive__fallback {
+	display: none;
+}
+
 .gg-interactive-notice {
 	padding: var(--gg-space-3, 0.75rem) var(--gg-space-4, 1rem);
 	border: 1px dashed var(--gg-color-border-strong, #b9b2a6);

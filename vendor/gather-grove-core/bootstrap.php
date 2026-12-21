@@ -160,6 +160,11 @@ if ( function_exists( 'add_action' ) ) {
 	\GatherGrove\Core\Security\UserEnumeration::register_hooks();
 	\GatherGrove\Core\Security\LoginThrottle::register_hooks();
 
+	// Field encryption's Site Health test: says where the data key lives and,
+	// while it is in the database, gives the wp-config.php line to move it.
+	// The cipher itself runs only when a plugin calls it.
+	\GatherGrove\Core\Security\FieldCipher::register_hooks();
+
 	/*
 	 * Portal Shell — sections as nav-menu items (0.30.0, slice S2). Two hooks,
 	 * both dormant until WordPress asks: a metabox on Appearance → Menus, and
@@ -385,6 +390,14 @@ if ( function_exists( 'add_action' ) ) {
 	\GatherGrove\Core\Site\KeyCanary::register_hooks();
 	\GatherGrove\Core\Site\CronGate::register_hooks();
 	\GatherGrove\Core\Site\Notices::register_hooks();
+
+	/*
+	 * Page-cache purge (0.96.0). When Elementor deletes its generated CSS
+	 * (every plugin update), clear the full-page cache too, or Varnish keeps
+	 * serving HTML that links the deleted files and pages load unstyled
+	 * (The Paeony, 12-16). Winning copy only: one purge per request.
+	 */
+	\GatherGrove\Core\Site\PageCachePurge::register_hooks();
 
 	/*
 	 * After a move (0.85.0, site identity D4): "This is the live site now" at
