@@ -1364,8 +1364,26 @@ final class Core {
 	 *         `gather_grove/site/page_cache_purge_enabled` and
 	 *         `gather_grove/site/varnish_purge_url`; event
 	 *         `gather_grove/site/page_cache_purged`. Additive.
+	 * 0.97.0: NEW `Support\OnceOption::claim()`, an INSERT IGNORE that exactly
+	 *         one request can win. `Auth\MagicLink` and `Site\Identity` use it
+	 *         for their once-only markers in place of `add_option()`, which can
+	 *         answer true twice when the values differ. Email:
+	 *         `Brand\StudioLogo::url()` resolves at `medium_large` (768px) when
+	 *         the file can be measured, so the logo is sharp on phones, and
+	 *         `Email\SafeImage` finds the original behind a resized WebP, which
+	 *         classic Outlook showed as a broken picture. Additive.
+	 * 0.98.0: Email: the logo and studio name in `Email\Layout::render()`'s
+	 *         header link to `home_url( '/' )`. They were not links, so a
+	 *         newsletter reader could not click through to the site. The new
+	 *         `studio_url` context key names another address, or '' for no
+	 *         link. Additive.
+	 * 0.99.0: `GG_One_Copy` (gg-one-copy.php): one copy of each plugin at a
+	 *         time. Turning on a second copy of a plugin, in another folder,
+	 *         failed with a fatal error, and deleting the leftover copy could
+	 *         wipe the data the other one was using. check-conventions gains
+	 *         the `one-copy` check, so no plugin can ship without it. Additive.
 	 */
-	public const VERSION = '0.96.0';
+	public const VERSION = '0.99.0';
 
 	/**
 	 * Whether boot() has already announced readiness.

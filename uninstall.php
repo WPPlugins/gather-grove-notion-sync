@@ -21,6 +21,13 @@
 
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
+// Another copy of this plugin, in another folder, uses the same data: only the
+// last one to be deleted may take it along.
+require_once __DIR__ . '/vendor/gather-grove-core/gg-one-copy.php';
+if ( GG_One_Copy::another_copy_installed( 'gather-grove-notion-sync' ) ) {
+	return;
+}
+
 /**
  * Options written by the current schema (0.52.0+). Mirrors the OPTION_* constants
  * on GatherGrove\NotionSync\Plugin — kept as literals because the plugin's

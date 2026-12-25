@@ -16,6 +16,7 @@
  *   string                    $header_align    left | center | right (0.56.0).
  *   string                    $font_family     The stack, web font first when set (0.56.0).
  *   string                    $web_font_url    Google Fonts stylesheet URL or '' (0.56.0).
+ *   string                    $studio_url      Where the header logo and name link; '' = no link.
  *   bool                      $body_flush      Body cell drops its horizontal padding (0.56.0).
  *
  * @package GatherGrove\Core
@@ -54,6 +55,7 @@ $hide_header  = (bool) ( $hide_header ?? false );
 $logo_url     = (string) ( $logo['url'] ?? ( $styles['studio_logo_url'] ?? '' ) );
 $logo_width   = (int) ( $logo['width'] ?? 0 );
 $logo_height  = (int) ( $logo['height'] ?? 0 );
+$studio_url   = (string) ( $studio_url ?? '' );
 
 $locale = function_exists( 'get_locale' ) ? (string) get_locale() : 'en-US';
 ?>
@@ -292,7 +294,27 @@ $locale = function_exists( 'get_locale' ) ? (string) get_locale() : 'en-US';
 							$name_html = sprintf(
 								'<p style="margin:0;font-size:20px;font-weight:700;color:%1$s;letter-spacing:-0.2px;line-height:1.3;">%2$s</p>',
 								esc_attr( $header_text ),
-								esc_html( $studio_name )
+								'' !== $studio_url
+									? sprintf(
+										'<a href="%1$s" target="_blank" style="color:%2$s;text-decoration:none;">%3$s</a>',
+										esc_url( $studio_url ),
+										esc_attr( $header_text ),
+										esc_html( $studio_name )
+									)
+									: esc_html( $studio_name )
+							);
+						}
+
+						// 🔑 Readers click the logo to reach the studio's site.
+						// The colour is repeated on each `<a>` because mail
+						// clients paint a bare link blue; on the logo it is what
+						// the alt text shows in while images are blocked.
+						if ( '' !== $logo_html && '' !== $studio_url ) {
+							$logo_html = sprintf(
+								'<a href="%1$s" target="_blank" style="color:%2$s;text-decoration:none;">%3$s</a>',
+								esc_url( $studio_url ),
+								esc_attr( $header_text ),
+								$logo_html
 							);
 						}
 						?>

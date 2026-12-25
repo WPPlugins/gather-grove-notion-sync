@@ -9,6 +9,8 @@ declare(strict_types=1);
 
 namespace GatherGrove\Core\Auth;
 
+use GatherGrove\Core\Support\OnceOption;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -27,8 +29,8 @@ defined( 'ABSPATH' ) || exit;
  * Tokens are partitioned by `$context` (e.g. 'booking', 'gg-io') so a token
  * minted by one surface can never be consumed by another. Expiry is a signed
  * timestamp (stateless — no table). One-time use is a **durable, atomic**
- * consumed-marker: `consume()` writes it with `add_option()`, whose INSERT is
- * guarded by the `option_name` UNIQUE index, so a concurrent second consume
+ * consumed-marker: `consume()` writes it with {@see OnceOption::claim()}, an
+ * INSERT IGNORE on the `option_name` UNIQUE index, so a concurrent second consume
  * loses the race and — unlike a transient — the marker can never be dropped
  * early by an object-cache eviction (which would reopen the replay window).
  * Expired markers carry the token's own expiry as their value and are swept by
@@ -111,7 +113,7 @@ final class MagicLink {
 
 	/**
 	 * The signature + expiry half of verify(), with NO consumed-marker read —
-	 * so consume() can run these checks and then let the atomic add_option()
+	 * so consume() can run these checks and then let the atomic insert
 	 * below be the single source of truth for one-time use (no read-then-write
 	 * TOCTOU between the two).
 	 *
@@ -150,9 +152,9 @@ final class MagicLink {
 			return $status;
 		}
 
-		// Atomic, durable one-time-use. add_option() performs an INSERT guarded
-		// by the option_name UNIQUE index, so a concurrent second consume loses
-		// the race (add_option returns false) and an evicted object cache cannot
+		// Atomic, durable one-time-use. The database lets exactly one insert
+		// create the row, so a concurrent second consume loses the race (not
+		// add_option(), see OnceOption) and an evicted object cache cannot
 		// resurrect a used token — the row lives in the DB, not only in cache.
 		// The value is the token's MINT time, not its expiry. verify() reads
 		// the TTL filter live, so an expiry frozen here at consume time would
@@ -161,7 +163,7 @@ final class MagicLink {
 		// verified, and a used token could be replayed. purge_expired() applies
 		// its own horizon to the mint time instead.
 		// autoload=no keeps these off the per-request options load.
-		if ( ! add_option( self::used_key( $token ), (string) $ts, '', false ) ) {
+		if ( ! OnceOption::claim( self::used_key( $token ), (string) $ts ) ) {
 			return 'used';
 		}
 

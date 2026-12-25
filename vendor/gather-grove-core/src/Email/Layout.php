@@ -47,6 +47,8 @@ final class Layout {
 	 *     @type string $preview_text     The mail-list snippet, when it should differ from the subject.
 	 *                                    Empty falls back to `$subject` — see the note below.
 	 *     @type string $studio_name      Studio name for the header/footer. Default get_bloginfo('name').
+	 *     @type string $studio_url       Where the header logo and name link. Default home_url( '/' );
+	 *                                    '' renders the header without a link.
 	 *     @type string $before_card_html Markup rendered ABOVE the card, outside the email itself.
 	 *     @type string $banner_html      Full-bleed markup rendered IN PLACE OF the default header row.
 	 *     @type bool   $hide_header      Render no header at all. Ignored when banner_html is given.
@@ -79,6 +81,10 @@ final class Layout {
 		if ( '' === $studio_name && function_exists( 'get_bloginfo' ) ) {
 			$studio_name = (string) get_bloginfo( 'name' );
 		}
+		// The header logo and name link here. A caller passes `studio_url` to
+		// send them somewhere else, or '' for a header with no link.
+		$studio_url = (string) ( $context['studio_url'] ?? ( function_exists( 'home_url' ) ? home_url( '/' ) : '' ) );
+
 		$footer_fallback  = (string) ( $context['footer_fallback'] ?? '' );
 		$hide_footer_note = (bool) ( $context['hide_footer_note'] ?? false );
 

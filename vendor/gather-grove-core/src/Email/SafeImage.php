@@ -120,9 +120,7 @@ final class SafeImage {
 		// that needs no WordPress at all. (Caught by a test, which is the only
 		// place the difference is visible: on a real site the function always
 		// exists.)
-		$attachment_id = function_exists( 'attachment_url_to_postid' )
-			? attachment_url_to_postid( $url )
-			: 0;
+		$attachment_id = self::attachment_id( $url );
 
 		if ( $attachment_id > 0 ) {
 			$safe = self::for_attachment( $attachment_id );
@@ -223,9 +221,7 @@ final class SafeImage {
 			return $url;
 		}
 
-		$attachment_id = function_exists( 'attachment_url_to_postid' )
-			? attachment_url_to_postid( $url )
-			: 0;
+		$attachment_id = self::attachment_id( $url );
 
 		if ( $attachment_id < 1 ) {
 			return $url;
@@ -234,6 +230,33 @@ final class SafeImage {
 		$safe = self::for_attachment( $attachment_id );
 
 		return '' !== $safe ? $safe : $url;
+	}
+
+	/**
+	 * The media-library id behind a URL, including a resized copy's.
+	 *
+	 * 🚨 `attachment_url_to_postid()` only knows the attached file itself, so
+	 * `logo-300x76.webp` answered 0 and went out as WebP, a broken picture in
+	 * classic Outlook. The size suffix is taken off and asked again, then with
+	 * the `-scaled` WordPress adds to a big upload.
+	 *
+	 * @param string $url Any image URL.
+	 * @return int 0 when it is not in the library.
+	 */
+	private static function attachment_id( string $url ): int {
+		if ( ! function_exists( 'attachment_url_to_postid' ) ) {
+			return 0;
+		}
+
+		$id = (int) attachment_url_to_postid( $url );
+
+		if ( $id > 0 || 1 !== preg_match( '/^(.+)-\d+x\d+(\.[a-z0-9]+)$/i', $url, $parts ) ) {
+			return $id;
+		}
+
+		$id = (int) attachment_url_to_postid( $parts[1] . $parts[2] );
+
+		return $id > 0 ? $id : (int) attachment_url_to_postid( $parts[1] . '-scaled' . $parts[2] );
 	}
 
 	private static function is_unsafe( string $url ): bool {

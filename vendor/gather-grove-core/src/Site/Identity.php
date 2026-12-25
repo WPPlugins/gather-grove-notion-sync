@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace GatherGrove\Core\Site;
 
+use GatherGrove\Core\Support\OnceOption;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -40,7 +42,7 @@ defined( 'ABSPATH' ) || exit;
  *    (`environment`, Q3).
  *
  * Entering copy mode fires {@see EVENT_COPY_DETECTED} and sends the site admin
- * ONE email, guarded by an atomic `add_option()` on {@see NOTIFIED_OPTION}, so
+ * ONE email, guarded by an atomic insert on {@see NOTIFIED_OPTION}, so
  * concurrent requests cannot both send it. Leaving copy mode deletes the
  * guard, so a later entry emails again.
  *
@@ -404,11 +406,11 @@ final class Identity {
 		}
 		self::$announced = true;
 
-		// add_option() is an INSERT on a unique key: exactly one request wins.
+		// The get_option() is the cheap way out; the insert decides who sends.
 		if ( false !== get_option( self::NOTIFIED_OPTION, false ) ) {
 			return;
 		}
-		if ( ! add_option( self::NOTIFIED_OPTION, gmdate( 'Y-m-d H:i:s' ), '', false ) ) {
+		if ( ! OnceOption::claim( self::NOTIFIED_OPTION, gmdate( 'Y-m-d H:i:s' ) ) ) {
 			return;
 		}
 

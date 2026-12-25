@@ -3009,3 +3009,15 @@ msgstr "Notifiche push"
 
 msgid "Devices that get notifications"
 msgstr "Dispositivi che ricevono le notifiche"
+
+#: gg-one-copy.php:164
+#. translators: %s: plugin name.
+#, php-format
+msgid "Another copy of %s is already on, so this one was not turned on. To use this copy instead, turn the other one off first."
+msgstr "Un'altra copia di %s è già attiva, quindi questa non è stata attivata. Per usare questa copia, disattiva prima l'altra."
+
+#: gg-one-copy.php:171
+#. translators: %s: plugin name.
+#, php-format
+msgid "%s is already on"
+msgstr "%s è già attivo"

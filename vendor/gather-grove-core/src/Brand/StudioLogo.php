@@ -44,11 +44,17 @@ final class StudioLogo {
 	/**
 	 * The configured logo, as a URL an email can draw, or '' when unset.
 	 *
-	 * ⚠ Resolved at the `medium` size — 300px, which is plenty for a header
-	 * band and a fraction of a flyer-sized original — and then through
-	 * `SafeImage`, because `medium` is an INTERMEDIATE size and on a site with
-	 * an image optimiser every intermediate is a WebP that classic Outlook
-	 * cannot decode. That is the same trap Booking fell into; reading the logo
+	 * 🔑 Resolved at `medium_large` (768px). The header draws it up to 300px
+	 * wide, and phones and Retina screens use two or three pixels for each of
+	 * those, so `medium` (300px) arrived blurry.
+	 *
+	 * ⚠ Only when the file can be measured here. The drawn size comes from
+	 * that measurement, and Outlook ignores the CSS cap, so a logo kept on
+	 * another server would be drawn 768px wide there. Those keep `medium`.
+	 *
+	 * ⚠ Then through `SafeImage`, because both are INTERMEDIATE sizes, and on
+	 * a site with an image optimiser every intermediate is a WebP that classic
+	 * Outlook cannot decode. That is the same trap Booking fell into; reading the logo
 	 * in one place is what stops it being fallen into twice.
 	 */
 	public static function url(): string {
@@ -56,6 +62,16 @@ final class StudioLogo {
 
 		if ( $id <= 0 || ! function_exists( 'wp_get_attachment_image_url' ) ) {
 			return '';
+		}
+
+		$large = (string) wp_get_attachment_image_url( $id, 'medium_large' );
+
+		if ( '' !== $large ) {
+			$logo = SafeImage::logo( $large );
+
+			if ( $logo['width'] > 0 ) {
+				return $logo['url'];
+			}
 		}
 
 		$url = (string) wp_get_attachment_image_url( $id, 'medium' );
